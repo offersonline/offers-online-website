@@ -4,9 +4,10 @@ $('year').textContent=new Date().getFullYear();
 $('menuToggle').addEventListener('click',()=>$('nav').classList.toggle('open'));
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));$('designerPanel').classList.toggle('active',btn.dataset.tab==='designer');$('uploadPanel').classList.toggle('active',btn.dataset.tab==='upload');}));
 let side='front',photo=null,uploaded=[],frontSnapshot=null,backSnapshot=null;
+let activeTemplate=$('templateStyle').value||'classic';
 const canvas=$('cardCanvas'),ctx=canvas.getContext('2d');
 function draw(){
- const w=canvas.width,h=canvas.height,template=$('templateStyle')?.value||'classic';
+ const w=canvas.width,h=canvas.height,template=activeTemplate;
  let bg=$('bgColor').value,ink='#ffffff',muted='#d9e7f8',accent='#ffffff';
  if(template==='teal'){bg='#075b63';ink='#ffffff';muted='#c7f3ef';}
  if(template==='maroon'){bg='#641f3a';ink='#ffffff';muted='#f6d9e4';}
@@ -33,8 +34,10 @@ function draw(){
 }
 function wrapText(c,text,x,y,maxWidth,lineHeight,maxLines){let words=String(text).split(' '),line='',lines=0;for(let n=0;n<words.length;n++){let test=line+words[n]+' ';if(c.measureText(test).width>maxWidth&&n>0){c.fillText(line,x,y);line=words[n]+' ';y+=lineHeight;lines++;if(lines>=maxLines-1)break;}else line=test;}if(lines<maxLines)c.fillText(line,x,y);}
 function drawImageFit(c,img,x,y,w,h,mode='contain'){let iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;if(!iw||!ih)return;let scale=mode==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);let dw=iw*scale,dh=ih*scale;c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
-['orgName','personName','designation','cardNumber','contact','address','bgColor','templateStyle','cardFont'].forEach(id=>$(id).addEventListener('input',draw));
-['templateStyle','cardFont'].forEach(id=>$(id).addEventListener('change',draw));
+['orgName','personName','designation','cardNumber','contact','address','bgColor','cardFont'].forEach(id=>$(id).addEventListener('input',draw));
+$('templateStyle').addEventListener('input',e=>{activeTemplate=e.target.value;draw();});
+$('templateStyle').addEventListener('change',e=>{activeTemplate=e.target.value;draw();});
+$('cardFont').addEventListener('change',draw);
 document.querySelectorAll('.side-btn').forEach(btn=>btn.addEventListener('click',()=>{if(side==='front')frontSnapshot=canvasData();else backSnapshot=canvasData();side=btn.dataset.side;document.querySelectorAll('.side-btn').forEach(x=>x.classList.toggle('active',x===btn));$('sideLabel').textContent=side.toUpperCase()+' SIDE';draw();}));
 $('personPhoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photo=im;draw();URL.revokeObjectURL(url)};im.src=url;});
 function canvasData(){return canvas.toDataURL('image/png');}
