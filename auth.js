@@ -29,7 +29,7 @@
         const fullName=$('fullName').value.trim();
         if (!fullName) throw new Error('আপনার নাম লিখুন।');
         const {data,error}=await client.auth.signUp({
-          email,password,options:{data:{full_name:fullName},emailRedirectTo:window.location.origin+'/auth.html'}
+          email,password,options:{data:{full_name:fullName},emailRedirectTo:window.location.origin+'https://offersonline.github.io/offers-online-website/auth.html'}
         });
         if(error) throw error;
         msg(data.session ? 'Registration সফল হয়েছে। আপনি Login করতে পারবেন।' : 'Registration request সফল। আপনার Email খুলে confirmation link-এ ক্লিক করুন।');
