@@ -29,3 +29,10 @@ This is a static first-version website for Offers Online & Computer Training Cen
 
 ## Important
 This starter uses Google Fonts from the internet; if unavailable, system fonts will be used.
+
+
+VERSION 2 - PVC CARD MAKER
+New file: pvc-maker.html, pvc-maker.css, pvc-maker.js
+The home page now links to PVC Card Maker. Upload the new/updated files to the same GitHub repository root, replacing index.html and adding the three new files. Keep style.css and script.js unchanged.
+The maker runs in the visitor's browser. PDF rendering uses PDF.js from a CDN and needs internet access. Printing is prepared at CR80 size (85.6 x 54 mm) on A4; always test print scale with a ruler before production. Browser print dialogs and printer drivers may affect actual dimensions.
+This tool is for authorized custom cards only, not for reproducing or altering government identity documents. No user files are sent to a server by this demo.

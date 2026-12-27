@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PVC Card Maker | Offers Online</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pvc-maker.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<div class="topbar">OFFERS ONLINE & COMPUTER TRAINING CENTRE · GURAP, HOOGHLY</div>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">OO</span><span><strong>OFFERS ONLINE</strong><small>& Computer Training Centre</small></span></a><button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button><nav id="nav"><a href="index.html">Home</a><a href="index.html#services">Services</a><a href="index.html#order">Place Order</a></nav><a class="header-cta" href="index.html#order">Order Now ↗</a></header>
+<main class="maker-wrap">
+  <div class="maker-heading"><div class="eyebrow"><span></span> ONLINE CARD DESIGN & PRINT PREPARATION</div><h1>PVC Card Maker</h1><p>নিজের Custom Card ডিজাইন করুন অথবা তৈরি করা ছবি/PDF-কে PVC card print layout-এ সাজান।</p></div>
+  <div class="notice"><b>গুরুত্বপূর্ণ:</b> এই টুলটি নিজের/অনুমোদিত Business, Membership, Event বা Student card-এর জন্য। সরকারি পরিচয়পত্র নকল, পরিবর্তন বা জাল করার কাজে ব্যবহার করবেন না। আপনার ফাইল এই ব্রাউজারেই প্রসেস হয়; এই ডেমোতে সার্ভারে আপলোড হয় না।</div>
+  <div class="tool-tabs"><button class="tab active" data-tab="designer">① Custom Card Designer</button><button class="tab" data-tab="upload">② Upload & Print Layout</button></div>
+  <section class="tool-panel active" id="designerPanel">
+    <div class="editor-grid">
+      <div class="controls-card">
+        <div class="control-head"><h2>Card Details</h2><span>CR80 · 85.6 × 54 mm</span></div>
+        <div class="side-switch"><button class="side-btn active" data-side="front">Front Side</button><button class="side-btn" data-side="back">Back Side</button></div>
+        <label>Card / Organization Name<input id="orgName" value="OFFERS ONLINE"></label>
+        <label>Person Name<input id="personName" value="Your Name" maxlength="32"></label>
+        <label>Designation / Subtitle<input id="designation" value="MEMBERSHIP CARD" maxlength="38"></label>
+        <label>Card Number / Reference<input id="cardNumber" value="OO-0001" maxlength="24"></label>
+        <label>Phone / Contact<input id="contact" value="+91 XXXXX XXXXX" maxlength="24"></label>
+        <label>Address / Short Note<textarea id="address" rows="2" maxlength="90">Gurap, Hooghly, West Bengal</textarea></label>
+        <label>Card Background<input id="bgColor" type="color" value="#173b69" class="color-input"></label>
+        <label class="upload-label">Upload Photo (optional)<input id="personPhoto" type="file" accept="image/*"></label>
+        <div class="control-actions"><button class="action primary-action" id="downloadPng">Download PNG</button><button class="action soft-action" id="printCurrent">Print this side</button></div>
+        <p class="hint">Tip: Front/Back আলাদা করে ডিজাইন করুন। Print this side দিলে বর্তমান Side-এর ১০টি কপি A4 শিটে বসবে।</p>
+      </div>
+      <div class="preview-card"><div class="preview-top"><b>Live Preview</b><span>Actual ratio 85.6 : 54</span></div><div class="canvas-stage"><canvas id="cardCanvas" width="1012" height="638" aria-label="Card preview"></canvas></div><div class="preview-bottom"><span id="sideLabel">FRONT SIDE</span><span>Preview only · Print at 100%</span></div></div>
+    </div>
+  </section>
+  <section class="tool-panel" id="uploadPanel">
+    <div class="upload-layout">
+      <div class="controls-card">
+        <div class="control-head"><h2>Upload Card Artwork</h2><span>Image / PDF</span></div>
+        <label class="dropzone" for="artworkFiles"><span class="drop-icon">⇧</span><b>Choose images or PDF files</b><small>JPG, PNG, WEBP or PDF · Multiple files supported</small><input id="artworkFiles" type="file" accept="image/*,application/pdf" multiple></label>
+        <div class="upload-options"><label>Fit mode<select id="fitMode"><option value="contain">Fit entire artwork (no crop)</option><option value="cover">Fill card (may crop edges)</option></select></label><label>Copies per artwork<input id="copies" type="number" min="1" max="10" value="1"></label></div>
+        <div class="control-actions"><button class="action primary-action" id="buildSheet" disabled>Prepare A4 Print Sheet</button><button class="action soft-action" id="clearFiles">Clear files</button></div>
+        <p class="hint">PDF-এর প্রতিটি পৃষ্ঠা আলাদা card face হিসেবে নেওয়া হবে। একবারে সর্বোচ্চ ২০টি PDF page/image নেওয়া হবে।</p>
+      </div>
+      <div class="preview-card upload-preview"><div class="preview-top"><b>Uploaded Files</b><span id="fileCount">No files selected</span></div><div id="fileList" class="file-list"><div class="empty-state">এখনও কোনো ফাইল নির্বাচন করা হয়নি।</div></div></div>
+    </div>
+    <div id="sheetArea" class="sheet-area" hidden><div class="sheet-title"><div><h2>A4 Print Sheet Ready</h2><p>Print dialog-এ Paper: A4, Scale: 100%, Margins: None/Default এবং Background graphics চালু রাখুন।</p></div><button class="action primary-action" id="printSheet">Print A4 Sheet</button></div><div id="printGrid" class="print-grid"></div></div>
+  </section>
+  <div class="maker-footer"><a href="index.html">← Back to Offers Online</a><span>For custom and authorized card artwork only.</span></div>
+</main>
+<footer><p>© <span id="year"></span> Offers Online & Computer Training Centre</p><small>Independent service centre. Not an official government website.</small></footer>
+<script src="pvc-maker.js"></script>
+</body></html>
