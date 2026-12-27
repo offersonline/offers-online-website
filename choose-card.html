@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a56">
+  <title>Choose Your PVC Card | Offers Online</title>
+  <link rel="stylesheet" href="choose-card.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">OO</span><span><b>OFFERS ONLINE</b><small>Computer Training Centre</small></span></a>
+    <a class="back-link" href="index.html">← Home</a>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div class="eyebrow">OFFERS ONLINE · PVC PRINT STUDIO</div>
+      <h1>Choose Your <span>PVC Card</span></h1>
+      <p>আপনার প্রয়োজনীয় কার্ডটি বেছে নিন, সামনে ও পেছনের নমুনা দেখুন, তারপর অর্ডার করুন।</p>
+      <div class="steps" aria-label="Order steps">
+        <div class="step active"><i>1</i><span>Choose Card</span></div><div class="step-line"></div>
+        <div class="step"><i>2</i><span>Upload</span></div><div class="step-line"></div>
+        <div class="step"><i>3</i><span>Review</span></div><div class="step-line"></div>
+        <div class="step"><i>4</i><span>Order</span></div>
+      </div>
+    </section>
+
+    <section class="benefits">
+      <div><span>▣</span><b>Premium PVC</b><small>Quality card printing</small></div>
+      <div><span>↗</span><b>Easy Process</b><small>Simple upload workflow</small></div>
+      <div><span>♡</span><b>Local Support</b><small>Gurap, Hooghly</small></div>
+    </section>
+
+    <section class="workspace">
+      <div class="preview-panel">
+        <div class="panel-heading"><div><small>STEP 1 · LIVE PREVIEW</small><h2>Card Preview</h2></div><span class="preview-tag">PREVIEW</span></div>
+        <div class="preview-stage">
+          <div class="sample-card" id="sampleCard">
+            <div class="sample-top"><span class="sample-emblem">✦</span><span id="sampleOrg">OFFERS ONLINE</span><span class="sample-flag">INDIA</span></div>
+            <div class="sample-title" id="sampleTitle">SELECT A CARD</div>
+            <div class="sample-body">
+              <div class="sample-photo">PHOTO</div>
+              <div class="sample-lines"><b id="sampleName">Your Name</b><i></i><i></i><i></i><small id="sampleNumber">XXXX XXXX XXXX</small></div>
+            </div>
+            <div class="sample-bottom" id="sampleFooter">SAMPLE PREVIEW · NOT AN OFFICIAL DOCUMENT</div>
+          </div>
+          <div class="empty-hint" id="emptyHint">ডানদিক থেকে একটি কার্ড বেছে নিন<br><small>Select a card to see preview</small></div>
+        </div>
+        <div class="preview-controls">
+          <button class="side-btn active" id="frontBtn" type="button">Front Side</button>
+          <button class="side-btn" id="backBtn" type="button">Back Side</button>
+        </div>
+        <p class="disclaimer">এটি শুধুমাত্র ডিজাইন/প্রিভিউ নির্বাচন করার নমুনা। সরকারি কার্ডের আসল তথ্য ও ডিজাইন আপলোড করা ফাইল থেকেই ব্যবহার করুন।</p>
+      </div>
+
+      <div class="catalog-panel">
+        <div class="catalog-heading"><div><small>SELECT YOUR CARD</small><h2>কার্ডের তালিকা</h2></div><span id="countLabel">19 Cards</span></div>
+        <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search Aadhaar, PAN, Voter, Ration..." autocomplete="off"><kbd>/</kbd></label>
+        <div class="category-row">
+          <button class="filter active" data-filter="all" type="button">All Cards</button>
+          <button class="filter" data-filter="identity" type="button">Identity</button>
+          <button class="filter" data-filter="service" type="button">Other</button>
+        </div>
+        <div class="card-list" id="cardList" aria-live="polite"></div>
+        <div class="no-results" id="noResults" hidden>কোনো কার্ড পাওয়া যায়নি। অন্য নামে Search করুন।</div>
+      </div>
+    </section>
+
+    <section class="orderbar">
+      <div class="selected-info"><span class="selected-icon">▤</span><div><small>SELECTED CARD</small><b id="selectedName">Please select a card first</b><span id="selectedSub">আপনার কার্ডটি তালিকা থেকে বেছে নিন</span></div></div>
+      <button id="orderBtn" class="order-btn" type="button" disabled>CONTINUE TO UPLOAD <span>→</span></button>
+    </section>
+
+    <footer><b>OFFERS ONLINE</b><span>Gurap Majher Para, Ma Monsa Tola, Hooghly</span><small>Independent service centre. Not an official government website.</small></footer>
+  </main>
+  <script src="choose-card.js"></script>
+</body>
+</html>
