@@ -1,21 +1,16 @@
-OFFERS ONLINE WEBSITE - VERSION 3
+Offers Online PVC Print Studio — Version 4
 
-Upload/replace these files in the ROOT of your existing GitHub repository:
-- index.html
-- pvc-maker.html
-- pvc-maker.css
-- pvc-maker.js
-- README.txt
-Keep style.css and script.js unchanged.
+Replace the old PVC Maker files with pvc-maker.html, pvc-maker.css and pvc-maker.js.
+Keep index.html, style.css and script.js unchanged.
 
-Version 3 additions:
-- Four design themes: Classic Navy, Modern Teal, Elegant Maroon, Minimal Light.
-- Font selector including Noto Sans Bengali (availability depends on installed/browser fonts).
-- Separate front and back design states.
-- A4 print with front and back on separate pages, 10 card positions per page (2 columns x 5 rows), CR80 85.6 x 54 mm.
-- Choose 1-10 copies for designer print.
-- Existing image/PDF upload print layout retained.
+Features:
+- Upload JPG, PNG, multiple images, or PDF.
+- PDF pages are rasterized in-browser (PDF.js CDN).
+- Choose card size, copies, Fit or Fill/Cover, page orientation and cut lines.
+- Generate an A4 PDF print sheet in-browser (jsPDF CDN).
+- Files are processed in the browser and are not uploaded to a server.
 
-Print notes: use A4, 100% / Actual Size, disable Fit to Page, and test on ordinary paper with a ruler. Printer margins, driver scaling and duplex flip settings can affect alignment. Front/back output is two pages; test duplex direction before PVC production.
-
-This is a static browser-only tool. No customer accounts, remote file storage, order database, or payment is included. Use only authorized custom business, membership, event or student card artwork; do not reproduce or alter government identity documents. Uploaded files are processed locally in the browser. PDF import uses PDF.js from a CDN and requires internet access.
+Important:
+- This is a front-side image-to-card print layout, not an official ID verification tool.
+- The A4 PDF layout is basic row/column placement; verify dimensions with a plain-paper test print at 100% / Actual Size.
+- PDF.js and jsPDF are loaded from CDNs, so an internet connection is required.
