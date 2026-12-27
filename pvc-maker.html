@@ -24,9 +24,12 @@
         <label>Phone / Contact<input id="contact" value="+91 XXXXX XXXXX" maxlength="24"></label>
         <label>Address / Short Note<textarea id="address" rows="2" maxlength="90">Gurap, Hooghly, West Bengal</textarea></label>
         <label>Card Background<input id="bgColor" type="color" value="#173b69" class="color-input"></label>
+        <label>Design Template<select id="templateStyle"><option value="classic">Classic Navy</option><option value="teal">Modern Teal</option><option value="maroon">Elegant Maroon</option><option value="minimal">Minimal Light</option></select></label>
+        <label>Text Font<select id="cardFont"><option value="Arial">Arial</option><option value="Noto Sans Bengali">Noto Sans Bengali</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select></label>
+        <label>Copies for A4 Print<input id="designerCopies" type="number" min="1" max="10" value="10"></label>
         <label class="upload-label">Upload Photo (optional)<input id="personPhoto" type="file" accept="image/*"></label>
-        <div class="control-actions"><button class="action primary-action" id="downloadPng">Download PNG</button><button class="action soft-action" id="printCurrent">Print this side</button></div>
-        <p class="hint">Tip: Front/Back আলাদা করে ডিজাইন করুন। Print this side দিলে বর্তমান Side-এর ১০টি কপি A4 শিটে বসবে।</p>
+        <div class="control-actions"><button class="action primary-action" id="downloadPng">Download Current PNG</button><button class="action soft-action" id="printCurrent">Print Current Side</button><button class="action soft-action" id="printBothSides">Print Front + Back A4</button></div>
+        <p class="hint">Front ও Back আলাদা করে ডিজাইন করুন। Print Front + Back A4 দিলে দুইটি A4 page তৈরি হবে—প্রথমটি Front, দ্বিতীয়টি Back। দুই-পিঠে প্রিন্টের আগে সাধারণ কাগজে alignment পরীক্ষা করুন।</p>
       </div>
       <div class="preview-card"><div class="preview-top"><b>Live Preview</b><span>Actual ratio 85.6 : 54</span></div><div class="canvas-stage"><canvas id="cardCanvas" width="1012" height="638" aria-label="Card preview"></canvas></div><div class="preview-bottom"><span id="sideLabel">FRONT SIDE</span><span>Preview only · Print at 100%</span></div></div>
     </div>
