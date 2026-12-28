@@ -27,7 +27,7 @@
    $('orders').innerHTML='<tr><td colspan="8" class="empty">লোড হচ্ছে...</td></tr>';
    const {data,error}=await db.from('orders')
      .select('id,order_number,customer_id,customer_name,phone,quantity,amount,status,payment_status,payment_transaction_id,details,created_at,services(name),order_files(id,file_type,file_name,storage_path)')
-     .order('created_at',{ascending:false});
+     .eq('submission_complete',true).order('created_at',{ascending:false});
    if(error){
      $('message').textContent='অর্ডার লোড করা যায়নি: '+error.message;
      $('orders').innerHTML='<tr><td colspan="8" class="empty">Supabase RLS policy / table relation যাচাই করুন।</td></tr>';return;

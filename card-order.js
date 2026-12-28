@@ -56,36 +56,22 @@ async function upload(file,type,orderId,index){
   return {order_id:orderId,file_type:type,file_name:file.name,storage_path:path};
 }
 $("orderBtn").addEventListener("click",async()=>{
-  const btn=$("orderBtn"),paths=[];btn.disabled=true;
-  let createdOrderId=null;
-  try{
-    if(!db||!user)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
-    if(!selected)throw Error("আগে একটি PVC Card বেছে নিন।");
-    if(!frontFile)throw Error("Front / Main Document আপলোড করা বাধ্যতামূলক।");
-    checkFile(frontFile,"Front file");checkFile(backFile,"Back file");checkFile(extraPdf,"Additional PDF");
-    if(extraPdf&&extraPdf.type!=="application/pdf")throw Error("Additional document হিসেবে শুধু PDF দিন।");
-    const q=qty(),rate=unitRate(q),delivery=55,amount=q*rate+delivery;
-    msg("অর্ডার ও ফাইল তৈরি হচ্ছে…");
-    const {data:services,error:se}=await db.from("services").select("id,name").eq("is_active",true);
-    if(se)throw se;
-    const service=(services||[]).find(s=>/pvc/i.test(s.name));
-    if(!service)throw Error("services টেবিলে active PVC Card service পাওয়া যায়নি।");
-    const details={card_type:selected,rate_per_card:rate,delivery_charge:delivery,source:"PVC Card Portal",uploaded_files:{front:frontFile.name,back:backFile?.name||null,additional_pdf:extraPdf?.name||null}};
-    const {data:order,error:oe}=await db.from("orders").insert({customer_id:user.id,service_id:service.id,customer_name:user.user_metadata?.full_name||"Customer",phone:user.user_metadata?.phone||"Pending",quantity:q,amount,details,status:"pending",payment_status:"pending_payment"}).select("id,order_number").single();
-    if(oe)throw oe;
-    createdOrderId=order.id;
-    const rows=[await upload(frontFile,"front",order.id,0)];paths.push(rows[0].storage_path);
-    if(backFile){const r=await upload(backFile,"back",order.id,1);rows.push(r);paths.push(r.storage_path);}
-    if(extraPdf){const r=await upload(extraPdf,"pdf",order.id,2);rows.push(r);paths.push(r.storage_path);}
-    const {error:fe}=await db.from("order_files").insert(rows);
-    if(fe)throw fe;
-    location.href=`address.html?order=${encodeURIComponent(order.id)}`;
-  }catch(err){
-    if(paths.length&&db)await db.storage.from("order-files").remove(paths);
-    if(createdOrderId&&db)await db.from("orders").delete().eq("id",createdOrderId).eq("customer_id",user.id);
-    msg(err.message||"অর্ডার তৈরি হয়নি। আবার চেষ্টা করুন।",true);
-    buttonState();
-  }
+ const btn=$("orderBtn");btn.disabled=true;
+ try{
+  if(!db||!user)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
+  if(!selected)throw Error("আগে একটি PVC Card বেছে নিন।");
+  if(!frontFile)throw Error("Front / Main Document আপলোড করা বাধ্যতামূলক।");
+  checkFile(frontFile,"Front file");checkFile(backFile,"Back file");checkFile(extraPdf,"Additional PDF");
+  if(extraPdf&&extraPdf.type!=="application/pdf")throw Error("Additional document হিসেবে শুধু PDF দিন।");
+  const q=qty(),rate=unitRate(q),delivery=55,amount=q*rate+delivery;
+  const draftId=crypto.randomUUID();
+  const draft={id:draftId,userId:user.id,cardType:selected,quantity:q,ratePerCard:rate,deliveryCharge:delivery,amount,
+    customerName:user.user_metadata?.full_name||"",phone:user.user_metadata?.phone||"",
+    files:{front:frontFile,back:backFile,extraPdf:extraPdf},createdAt:Date.now()};
+  await window.OrderDrafts.put(draft);
+  msg("ফাইলগুলি সাময়িকভাবে এই Browser-এ রাখা হয়েছে। এখন Delivery Address দিন।");
+  location.href="address.html?draft="+encodeURIComponent(draftId);
+ }catch(err){msg(err.message||"পরবর্তী ধাপে যাওয়া যায়নি।",true);buttonState();}
 });
 render();draw();price();init();
 window.addEventListener("beforeunload",()=>objectUrls.forEach(URL.revokeObjectURL));

@@ -10,7 +10,7 @@ const statusLabel={pending:'Pending',processing:'Processing',completed:'Complete
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function date(v){return v?new Date(v).toLocaleString('en-IN'):'—';}
 try{
- const {data:orders,error}=await db.from('orders').select('id,order_number,customer_name,quantity,amount,status,payment_status,created_at,services(name)').eq('customer_id',user.id).order('created_at',{ascending:false});
+ const {data:orders,error}=await db.from('orders').select('id,order_number,customer_name,quantity,amount,status,payment_status,created_at,services(name)').eq('customer_id',user.id).eq('submission_complete',true).order('created_at',{ascending:false});
  if(error)throw error;
  if(!orders?.length){$('message').textContent='এখনও কোনো অর্ডার নেই।';return;}
  $('message').textContent=`মোট ${orders.length}টি অর্ডার`;

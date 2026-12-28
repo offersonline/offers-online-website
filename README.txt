@@ -1,38 +1,34 @@
-OFFERS ONLINE - MULTI-PAGE PVC ORDER + MANUAL UPI PAYMENT
+OFFERS ONLINE - UTR FINAL SUBMIT GATED ORDER FLOW
+
+IMPORTANT BEHAVIOR
+- Before final UTR submit, there is NO row in public.orders, NO object in order-files Storage, and nothing appears in Admin or My Orders.
+- Selected card, quantity, address and file blobs are held temporarily in this browser's IndexedDB only.
+- After customer enters and submits UTR, the system creates the order with payment_status='submitted', uploads selected files, inserts order_files rows, and only then sets submission_complete=true.
+- Admin and My Orders query only submission_complete=true rows.
+- If upload fails, the script attempts to remove uploaded objects and delete the incomplete order. The browser draft remains for retry.
+- Customer should keep the same browser/device/tab session until UTR is submitted; clearing browser site data can remove the temporary draft.
 
 FLOW
-1. card-order.html: customer selects PVC card, uploads front/back/extra PDF, sets quantity.
-2. address.html: customer enters name, mobile and full delivery address.
-3. payment.html: displays order amount, UPI ID and amount-filled UPI QR / UPI app link.
-4. Customer pays and enters UPI Transaction ID / UTR only. No screenshot upload.
-5. order-success.html confirms that the reference was submitted for admin verification; it does NOT claim the money is automatically verified.
-6. My Orders shows Pending Payment / Verification Pending and Pay Now until Admin marks the payment Paid.
-7. Admin Panel displays the UTR and delivery address; Admin checks the bank/UPI account and changes Payment Status to Paid or Rejected.
+1. card-order.html: select card, files and quantity. No order insert or upload.
+2. address.html: select/add saved address. No order insert or upload.
+3. payment.html: QR/UPI; submit UTR to create order and upload files.
+4. order-success.html confirms UTR submitted; Admin verifies bank credit manually.
 
 UPI ID: 8900443165@okbizicici
+No screenshot upload. Ordinary UPI is not automatically verified. Admin must check bank/UPI statement and mark Paid/Rejected.
 
-IMPORTANT SETUP
-A. FIRST: Supabase Dashboard > SQL Editor > run ADDRESS_PAYMENT_SETUP.sql once.
-B. Upload/replace these files in the same GitHub Pages root folder:
-   card-order.html
-   card-order.js
-   address.html, address.js
-   payment.html, payment.js
-   order-success.html, order-success.js
-   my-orders.html, my-orders.js
-   admin.html, admin.js
-C. Keep the existing card-order.css and config.js. Do NOT replace config.js.
-D. Do not make the order-files Storage bucket public.
-
-IMPORTANT PAYMENT LIMITATION
-This is ordinary UPI collect-by-QR / UPI intent, not a payment gateway. The website cannot automatically confirm that the bank transfer succeeded. Customer enters UTR; Admin must verify the credit in the bank/UPI app before setting Payment Status = Paid. A submitted UTR is not proof of payment by itself.
+INSTALL
+1. Run ADDRESS_PAYMENT_SETUP.sql once in Supabase SQL Editor.
+2. Replace the matching files in GitHub Pages root from this folder:
+   card-order.html, card-order.css, card-order.js,
+   address.html, address.js,
+   payment.html, payment.js,
+   order-drafts.js,
+   order-success.html, order-success.js,
+   my-orders.html, my-orders.js,
+   admin.html, admin.js.
+3. Keep config.js unchanged. Keep order-files bucket private.
+4. Test with a small test order and a test UTR; then verify it appears in Admin/My Orders only after final submit.
 
 PRICING
-This package keeps the current demo PVC pricing in card-order.js (unit price tiers and ₹55 delivery). Confirm/change prices before live use.
-
-NOTES
-- Payment QR is only displayed on payment.html, never on My Orders.
-- Pay Now opens the same order's payment page; it does not create another order.
-- Existing orders will receive the new payment_status default of pending_payment after SQL runs. Admin should mark previously paid orders as Paid after checking records.
-- QR image is rendered through an external QR image service and therefore requires internet access on the payment page.
-- config.js stays unchanged; do not expose any Supabase secret/service_role key in browser files.
+Current demo PVC rates and ₹55 delivery charge remain in card-order.js. Confirm before going live.
