@@ -1,34 +1,9 @@
 <!doctype html>
-<html lang="bn">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Customer Login | Offers Online</title>
-<link rel="stylesheet" href="style.css">
-<style>
-.auth-wrap{max-width:520px;margin:55px auto;padding:0 20px}.auth-card{background:#fff;border:1px solid #e5ebf3;border-radius:16px;padding:28px;box-shadow:0 12px 35px #10233f12}.auth-tabs{display:flex;gap:8px;margin:18px 0}.auth-tabs button{flex:1;padding:11px;border:1px solid #dce5f0;border-radius:8px;background:#f7f9fc;cursor:pointer;font-weight:700}.auth-tabs button.active{background:#eaf2ff;border-color:#2563eb;color:#1d56bb}.auth-card label{display:block;font-size:13px;font-weight:600;margin:13px 0}.auth-card input{display:block;width:100%;padding:12px;border:1px solid #d8e1ed;border-radius:8px;margin-top:6px;font:inherit}.auth-submit{width:100%;border:0;border-radius:9px;background:#2563eb;color:#fff;padding:13px;font-weight:700;cursor:pointer;margin-top:12px}.auth-message{font-size:13px;line-height:1.6;margin-top:14px;white-space:pre-wrap}.auth-note{font-size:12px;color:#66758a;line-height:1.6}.backlink{display:inline-block;margin:15px 0;color:#2563eb;text-decoration:none}
-</style>
-</head>
-<body>
-<div class="topbar">OFFERS ONLINE · Customer Account</div>
-<header class="site-header">
-<a class="brand" href="index.html"><span class="brand-mark">OO</span><span><strong>OFFERS ONLINE</strong><small>& Computer Training Centre</small></span></a>
-<a class="header-cta" href="index.html">Back to Home ↗</a>
-</header>
-<main class="auth-wrap">
-<div class="auth-card">
-<div class="eyebrow">CUSTOMER ACCOUNT</div><h1 style="margin:8px 0">Welcome to Offers Online</h1>
-<p class="auth-note">অর্ডার করতে Login করুন অথবা নতুন Customer Account তৈরি করুন।</p>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer Login | Offers Online</title><link rel="stylesheet" href="style.css">
+<style>.auth-wrap{max-width:520px;margin:55px auto;padding:0 20px}.auth-card{background:#fff;border:1px solid #e5ebf3;border-radius:16px;padding:28px;box-shadow:0 12px 35px #10233f12}.auth-tabs{display:flex;gap:8px;margin:18px 0}.auth-tabs button{flex:1;padding:11px;border:1px solid #dce5f0;border-radius:8px;background:#f7f9fc;cursor:pointer;font-weight:700}.auth-tabs button.active{background:#eaf2ff;border-color:#2563eb;color:#1d56bb}.auth-card label{display:block;font-size:13px;font-weight:600;margin:13px 0}.auth-card input{display:block;width:100%;padding:12px;border:1px solid #d8e1ed;border-radius:8px;margin-top:6px;font:inherit}.auth-submit{width:100%;border:0;border-radius:9px;background:#2563eb;color:#fff;padding:13px;font-weight:700;cursor:pointer;margin-top:12px}.auth-message{font-size:13px;line-height:1.6;margin-top:14px;white-space:pre-wrap}.auth-note{font-size:12px;color:#66758a;line-height:1.6}.backlink{display:inline-block;margin:15px 0;color:#2563eb;text-decoration:none}</style></head>
+<body><div class="topbar">OFFERS ONLINE · Customer Account</div><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">OO</span><span><strong>OFFERS ONLINE</strong><small>& Computer Training Centre</small></span></a><a class="header-cta" href="index.html">Back to Home ↗</a></header>
+<main class="auth-wrap"><div class="auth-card"><div class="eyebrow">CUSTOMER ACCOUNT</div><h1 style="margin:8px 0">Welcome to Offers Online</h1><p class="auth-note">অর্ডার করতে Login করুন অথবা নতুন Customer Account তৈরি করুন।</p>
 <div class="auth-tabs"><button id="loginTab" class="active" type="button">Login</button><button id="signupTab" type="button">Registration</button></div>
-<form id="authForm">
-<label id="nameWrap" hidden>আপনার নাম<input id="fullName" autocomplete="name"></label>
-<label>Email Address<input id="email" type="email" required autocomplete="email"></label>
-<label>Password<input id="password" type="password" required minlength="8" autocomplete="current-password"></label>
-<button class="auth-submit" id="submitBtn" type="submit">Login</button>
-</form>
-<div id="authMessage" class="auth-message" role="status"></div>
-<p class="auth-note">নিরাপত্তার জন্য নিজের পাসওয়ার্ড কাউকে দেবেন না। Email confirmation চালু থাকলে Registration-এর পর ইমেল যাচাই করতে হবে।</p>
-</div><a class="backlink" href="index.html">← Main Website</a>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="auth.js"></script>
-</body></html>
+<form id="authForm"><label id="nameWrap" hidden>আপনার নাম<input id="fullName" autocomplete="name"></label><label>Email Address<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="8" autocomplete="current-password"></label><button class="auth-submit" id="submitBtn" type="submit">Login</button></form>
+<p style="margin:12px 0"><a href="forgot-password.html">Forgot Password? / পাসওয়ার্ড ভুলে গেছেন?</a></p><div id="authMessage" class="auth-message" role="status"></div><p class="auth-note">নিরাপত্তার জন্য নিজের পাসওয়ার্ড কাউকে দেবেন না। Email confirmation চালু থাকলে Registration-এর পর ইমেল যাচাই করতে হবে।</p></div><a class="backlink" href="index.html">← Main Website</a></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="auth.js"></script></body></html>

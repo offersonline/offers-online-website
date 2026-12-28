@@ -1,22 +1,6 @@
-OFFERS ONLINE – PVC CARD SELECTION PAGE
-
-Files:
-- choose-card.html
-- choose-card.css
-- choose-card.js
-
-INSTALLATION
-1. Upload all three files into the root folder of your existing GitHub Pages repository.
-2. Confirm that pvc-maker.html is also in the root folder.
-3. Open choose-card.html in a browser to test.
-4. To link from the home page, set the PVC Card service button URL to:
-   choose-card.html
-5. The Continue to Upload button opens:
-   pvc-maker.html?card=CARD_ID&name=CARD_NAME
-
-IMPORTANT
-- This page is a card chooser and sample preview, not a government card generator.
-- No prices are hard-coded.
-- The preview is illustrative; use the customer's own lawful source document/design in the existing print studio.
-- If your existing PVC Print Studio file has a different filename or is inside a folder, update the destination in choose-card.js.
-- The selected card name is passed in the URL. To display it automatically in the upload page, the PVC maker can read URLSearchParams "name".
+PVC CARD ORDER UPDATE
+1) Replace existing card-order.html and card-order.js with the two files in this ZIP. Keep your existing card-order.css.
+2) Supabase Dashboard > SQL Editor: run SUPABASE_STORAGE_SETUP.sql once. It creates a PRIVATE bucket named order-files and owner-only upload/read/delete policies. It also adds PVC Card service if missing.
+3) Confirm your existing RLS policies allow authenticated customers to INSERT their own orders and INSERT order_files for their own orders. Do not disable RLS.
+4) Test using a customer account with one small sample JPG/PDF. The current unit prices and delivery fee in card-order.js are DEMO values (₹70 etc. and ₹55); change them to your real prices before accepting live orders.
+5) After successful submission, check Supabase Table Editor > orders and order_files. Order status starts as pending. Payment is NOT integrated.

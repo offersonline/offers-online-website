@@ -1,0 +1,3 @@
+Supabase Dashboard > Authentication > URL Configuration > Redirect URLs-এ এই URL যোগ করুন:
+https://offersonline.github.io/offers-online-website/reset-password.html
+তারপর Save করুন.
