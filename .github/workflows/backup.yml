@@ -1,0 +1,29 @@
+name: Offers Online Full Backup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Website
+        uses: actions/checkout@v4
+
+      - name: Create Website Backup
+        run: |
+          mkdir -p backup
+          zip -r backup/offers-online-source.zip . \
+            -x ".git/*" \
+            -x "backup/*"
+
+      - name: Upload Backup ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: offers-online-website-backup
+          path: backup/offers-online-source.zip
+          retention-days: 30
