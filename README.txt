@@ -1,16 +1,20 @@
-OFFERS ONLINE - CUSTOMER MY ORDERS VISUAL UPDATE
+OFFERS ONLINE - CUSTOMER DASHBOARD (STEP 1)
 
-Changes:
-1. Uploaded file names are hidden from the customer list; Front Side / Back Side / Additional PDF labels remain.
-2. Entire order card background now uses a soft status color:
-   Pending = light blue
-   Processing = light yellow
-   Shipped = light blue
-   Completed = light green
-   Cancelled = light red
-3. Existing shipping details, Pay Now, Preview/Download, and Status History are retained.
+Files:
+- customer-dashboard.html
+- customer-dashboard.js
+- CUSTOMER_DASHBOARD_SETUP.sql
+- README.txt
 
-Install:
-Replace my-orders.html and my-orders.js in the GitHub repository.
-Keep config.js unchanged. No SQL changes required.
-After upload, hard refresh with Ctrl+F5.
+INSTALL:
+1. Supabase Dashboard > SQL Editor. Run CUSTOMER_DASHBOARD_SETUP.sql once.
+2. Upload customer-dashboard.html and customer-dashboard.js to the root of the existing GitHub repository (same folder as index.html, config.js, my-orders.html).
+3. Keep config.js unchanged. Do not expose or replace any secret/service_role key.
+4. Open https://offersonline.github.io/offers-online-website/customer-dashboard.html after login.
+5. Test profile save, add/edit/delete addresses, and order counters.
+
+SECURITY:
+- New tables have Row Level Security. A customer can access only their own profile and addresses.
+- Email is read-only and sourced from the authenticated account.
+- No changes to orders, order_files, storage bucket, existing My Orders files, or Admin Panel.
+- Existing PVC order form is not modified in this step. Address book auto-fill into checkout can be integrated as a separate next step after this dashboard is verified.
