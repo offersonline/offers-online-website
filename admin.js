@@ -26,7 +26,7 @@
    $('message').textContent='অর্ডার লোড হচ্ছে...';
    $('orders').innerHTML='<tr><td colspan="8" class="empty">লোড হচ্ছে...</td></tr>';
    const {data,error}=await db.from('orders')
-     .select('id,order_number,customer_id,customer_name,phone,quantity,amount,status,payment_status,payment_transaction_id,details,created_at,services(name),order_files(id,file_type,file_name,storage_path)')
+     .select('id,order_number,customer_id,customer_name,phone,quantity,amount,status,payment_status,payment_transaction_id,details,courier_name,tracking_number,created_at,services(name),order_files(id,file_type,file_name,storage_path)')
      .eq('submission_complete',true).order('created_at',{ascending:false});
    if(error){
      $('message').textContent='অর্ডার লোড করা যায়নি: '+error.message;
@@ -36,6 +36,7 @@
    $('total').textContent=allOrders.length;
    $('pending').textContent=allOrders.filter(x=>x.status==='pending').length;
    $('processing').textContent=allOrders.filter(x=>x.status==='processing').length;
+   $('shipped').textContent=allOrders.filter(x=>x.status==='shipped').length;
    $('completed').textContent=allOrders.filter(x=>x.status==='completed').length;
    $('cancelled').textContent=allOrders.filter(x=>x.status==='cancelled').length;
    $('message').textContent='';
@@ -65,12 +66,25 @@
        <td>${esc(o.quantity)} / ₹${esc(o.amount)}</td>
        <td class="files">${files}</td>
        <td><select class="status-select" data-id="${esc(o.id)}" aria-label="Order status">
-         ${['pending','processing','completed','cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
-       </select></td><td><b>${esc(o.payment_status||'pending_payment')}</b><div class="muted">UTR: ${esc(o.payment_transaction_id||'—')}</div><select class="payment-select" data-id="${esc(o.id)}"><option value="pending_payment" ${(o.payment_status||'pending_payment')==='pending_payment'?'selected':''}>Pending Payment</option><option value="submitted" ${o.payment_status==='submitted'?'selected':''}>Submitted</option><option value="paid" ${o.payment_status==='paid'?'selected':''}>Paid</option><option value="rejected" ${o.payment_status==='rejected'?'selected':''}>Rejected</option></select><div class="muted">Address: ${esc([o.details?.delivery_address?.address,o.details?.delivery_address?.village,o.details?.delivery_address?.post_office,o.details?.delivery_address?.police_station,o.details?.delivery_address?.district,o.details?.delivery_address?.state,o.details?.delivery_address?.pin_code].filter(Boolean).join(', ')||'Not entered')}</div></td><td>${esc(dt)}</td></tr>`;
+         ${['pending','processing','shipped','completed','cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+       </select>${o.status==='shipped'?`<div class="ship-fields"><input class="courier-input" data-id="${esc(o.id)}" value="${esc(o.courier_name||'')}" placeholder="Courier name"><input class="tracking-input" data-id="${esc(o.id)}" value="${esc(o.tracking_number||'')}" placeholder="Tracking number"><button type="button" class="save-shipping" data-id="${esc(o.id)}">Save Shipping</button></div>`:''}</td><td><b>${esc(o.payment_status||'pending_payment')}</b><div class="muted">UTR: ${esc(o.payment_transaction_id||'—')}</div><select class="payment-select" data-id="${esc(o.id)}"><option value="pending_payment" ${(o.payment_status||'pending_payment')==='pending_payment'?'selected':''}>Pending Payment</option><option value="submitted" ${o.payment_status==='submitted'?'selected':''}>Submitted</option><option value="paid" ${o.payment_status==='paid'?'selected':''}>Paid</option><option value="rejected" ${o.payment_status==='rejected'?'selected':''}>Rejected</option></select><div class="muted">Address: ${esc([o.details?.delivery_address?.address,o.details?.delivery_address?.village,o.details?.delivery_address?.post_office,o.details?.delivery_address?.police_station,o.details?.delivery_address?.district,o.details?.delivery_address?.state,o.details?.delivery_address?.pin_code].filter(Boolean).join(', ')||'Not entered')}</div></td><td>${esc(dt)}</td></tr>`;
    }).join('');
    document.querySelectorAll('.status-select').forEach(el=>el.addEventListener('change',updateStatus));
+   document.querySelectorAll('.save-shipping').forEach(el=>el.addEventListener('click',saveShipping));
    document.querySelectorAll('.payment-select').forEach(el=>el.addEventListener('change',async e=>{const el=e.currentTarget,id=el.dataset.id,newStatus=el.value;el.disabled=true;const {data:updated,error}=await db.from('orders').update({payment_status:newStatus,payment_verified_at:newStatus==='paid'?new Date().toISOString():null}).eq('id',id).select('id,payment_status').maybeSingle();el.disabled=false;if(error||!updated){$('message').textContent='Payment Status আপডেট হয়নি: '+(error?.message||'Admin permission পরীক্ষা করুন।');await loadOrders();return;}const found=allOrders.find(o=>String(o.id)===String(id));if(found)found.payment_status=updated.payment_status;$('message').textContent='Payment Status আপডেট হয়েছে।';}));
    document.querySelectorAll('.file-action').forEach(el=>el.addEventListener('click',openFile));
+ }
+
+ async function saveShipping(e){
+   const id=e.currentTarget.dataset.id;
+   const courier=document.querySelector(`.courier-input[data-id="${CSS.escape(id)}"]`)?.value.trim()||'';
+   const tracking=document.querySelector(`.tracking-input[data-id="${CSS.escape(id)}"]`)?.value.trim()||'';
+   const button=e.currentTarget;button.disabled=true;
+   const {data:updated,error}=await db.from('orders').update({courier_name:courier,tracking_number:tracking,updated_at:new Date().toISOString()}).eq('id',id).select('id,courier_name,tracking_number').maybeSingle();
+   button.disabled=false;
+   if(error||!updated){$('message').textContent='Courier/Tracking সংরক্ষণ হয়নি: '+(error?.message||'Admin permission পরীক্ষা করুন।');return;}
+   const found=allOrders.find(o=>String(o.id)===String(id));if(found){found.courier_name=updated.courier_name;found.tracking_number=updated.tracking_number;}
+   $('message').textContent='Courier Name ও Tracking Number সংরক্ষিত হয়েছে।';
  }
  async function updateStatus(e){
    const el=e.currentTarget,id=el.dataset.id,newStatus=el.value;
@@ -83,9 +97,10 @@
    $('message').textContent='অর্ডারের Status আপডেট হয়েছে।';
    $('pending').textContent=allOrders.filter(x=>x.status==='pending').length;
    $('processing').textContent=allOrders.filter(x=>x.status==='processing').length;
+   $('shipped').textContent=allOrders.filter(x=>x.status==='shipped').length;
    $('completed').textContent=allOrders.filter(x=>x.status==='completed').length;
    $('cancelled').textContent=allOrders.filter(x=>x.status==='cancelled').length;
-   $('cancelled').textContent=allOrders.filter(x=>x.status==='cancelled').length;
+   render();
  }
  async function openFile(e){
    const button=e.currentTarget;
