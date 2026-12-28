@@ -30,7 +30,16 @@ $('profileForm').addEventListener('submit',async e=>{
 });
 function clearAddress(){['addressId','addressTitle','recipientName','addressPhone','street','village','postOffice','policeStation','district','pincode'].forEach(id=>$(id).value='');$('state').value='West Bengal';$('isDefault').checked=false;$('saveAddress').textContent='Address Save';}
 $('clearAddress').onclick=()=>{clearAddress();$('addressFormWrap').hidden=true;};
-$('addAddressBtn').onclick=()=>{clearAddress();$('addressFormWrap').hidden=false;$('addressTitle').focus();$('addressFormWrap').scrollIntoView({behavior:'smooth',block:'start'});};
+$('addAddressBtn').addEventListener('click',e=>{
+ e.preventDefault();
+ const wrap=$('addressFormWrap');
+ if(!wrap){show('addressMsg','Address form পাওয়া যায়নি। Dashboard HTML ফাইলটি আবার Replace করুন।',true);return;}
+ clearAddress();
+ wrap.hidden=false;
+ wrap.style.display='block';
+ $('addressTitle').focus();
+ wrap.scrollIntoView({behavior:'smooth',block:'start'});
+});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let addresses=[];
 async function loadAddresses(){const {data,error}=await db.from('customer_addresses').select('*').eq('user_id',user.id).order('is_default',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;addresses=data||[];
