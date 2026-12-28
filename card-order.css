@@ -33,3 +33,7 @@
 .primary:disabled{box-shadow:none}
 @media(max-width:800px){.upload-section{padding:18px}}
 @media(max-width:520px){.upload-section{padding:15px}.upload-grid{gap:11px}.dropzone{min-height:115px}.pdf-row{align-items:flex-start}.pdf-picker{width:100%}}
+
+.address-box{margin:18px 0;padding:16px;border:1px solid #dce7f5;border-radius:11px;background:#fbfdff}.address-box h3{font-size:15px;margin:0 0 12px;color:#243b56}.address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.address-grid label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#5b6b80}.address-grid input{width:100%;min-height:42px;padding:10px;border:1px solid #dce4ef;border-radius:8px;font-size:12px}.payment-note{padding:14px;margin:12px 0;background:#f0f6ff;border:1px solid #cfe0fa;border-radius:10px;font-size:12px;color:#24466e}.payment-note p{margin:6px 0}.payment-note strong{font-size:13px}@media(max-width:520px){.address-grid{grid-template-columns:1fr}}
+
+.pay-now-link{display:inline-block;margin:12px 0 8px;padding:11px 18px;border-radius:8px;background:#0f8a52;color:#fff;text-decoration:none;font-weight:800;font-size:12px}

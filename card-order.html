@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PVC Card Order | Offers Online</title><link rel="stylesheet" href="card-order.css?v=3"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PVC Card Order | Offers Online</title><link rel="stylesheet" href="card-order.css?v=4"></head>
 <body>
 <header class="top"><a class="brand" href="index.html">OFFERS ONLINE <small>& Computer Training Centre</small></a><a href="index.html">← Back to Home</a><a href="my-orders.html">My Orders</a></header>
 <main class="wrap">
@@ -17,7 +17,17 @@
 </div>
 <div class="pdf-row"><div><h3>Additional PDF <em class="optional-text">Optional</em></h3><p>অতিরিক্ত PDF বা supporting document থাকলে দিন।</p></div><label class="pdf-picker" for="extraPdf">Choose PDF<input id="extraPdf" type="file" accept=".pdf,application/pdf"></label><div id="pdfInfo" class="file-info">কোনো PDF নির্বাচন করা হয়নি</div></div>
 <div class="orderrow"><label>কতটি কার্ড?<div class="quantity"><button type="button" id="qtyMinus">−</button><input id="qty" type="number" min="1" max="100" value="1"><button type="button" id="qtyPlus">+</button></div></label><label>আপনার নাম<input id="customer" autocomplete="name" placeholder="আপনার নাম" required></label><label>মোবাইল নম্বর<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 digit mobile" required></label></div>
+<div class="address-box"><h3>Delivery Address / ডেলিভারি ঠিকানা</h3><div class="address-grid">
+<label>বাড়ি / রাস্তার ঠিকানা<input id="deliveryAddress" autocomplete="street-address" placeholder="বাড়ি নম্বর, রাস্তা, পাড়া" required></label>
+<label>গ্রাম / এলাকা<input id="village" placeholder="গ্রাম / এলাকা" required></label>
+<label>পোস্ট অফিস<input id="postOffice" placeholder="Post Office" required></label>
+<label>থানা<input id="policeStation" placeholder="Police Station" required></label>
+<label>জেলা<input id="district" value="Hooghly" required></label>
+<label>রাজ্য<input id="state" value="West Bengal" required></label>
+<label>PIN Code<input id="pincode" inputmode="numeric" maxlength="6" placeholder="6 digit PIN" required></label>
+</div></div>
+<div class="payment-note"><b>Mandatory UPI Payment</b><p>অর্ডার জমা দেওয়ার পর UPI পেমেন্ট খুলবে। পেমেন্ট ব্যর্থ হলে My Orders থেকে আবার Pay Now করতে পারবেন।</p><strong>UPI ID: 8900443165@okbizicici</strong></div>
 <div class="total-box"><div><span>প্রতি কার্ড</span><b id="unitPrice">₹70</b></div><div><span>Delivery</span><b>₹55</b></div><div class="grand-total"><span>Estimated Total</span><strong id="totalPrice">₹125</strong></div></div>
 <button id="orderBtn" class="primary" disabled>SUBMIT PVC ORDER →</button><div id="summary" class="summary" hidden></div><p id="orderMessage" class="disclaimer" role="status" aria-live="polite">অর্ডার জমা দিতে Customer Login আবশ্যক।</p></section>
 </main><footer>© Offers Online & Computer Training Centre · Gurap Majher Para, Hooghly</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="card-order.js?v=3"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="card-order.js?v=4"></script></body></html>
