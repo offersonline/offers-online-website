@@ -6,9 +6,42 @@
  }
  const db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
  let allOrders=[];
+ // Backup & Restore popup: bind safely so a missing dialog never breaks Admin Panel.
+ const backupMenu=$('backupMenu');
  const backupDialog=$('backupDialog');
- $('backupMenu').addEventListener('click',()=>backupDialog.showModal());
- $('closeBackupDialog').addEventListener('click',()=>backupDialog.close());
+ const closeBackupDialog=$('closeBackupDialog');
+
+ if(backupMenu && backupDialog){
+   backupMenu.addEventListener('click',(event)=>{
+     event.preventDefault();
+     if(typeof backupDialog.showModal==='function'){
+       if(!backupDialog.open) backupDialog.showModal();
+     }else{
+       backupDialog.setAttribute('open','');
+     }
+   });
+ }else{
+   console.warn('Backup & Restore UI missing: check admin.html IDs backupMenu and backupDialog.');
+ }
+
+ if(closeBackupDialog && backupDialog){
+   closeBackupDialog.addEventListener('click',(event)=>{
+     event.preventDefault();
+     if(typeof backupDialog.close==='function'){
+       if(backupDialog.open) backupDialog.close();
+     }else{
+       backupDialog.removeAttribute('open');
+     }
+   });
+ }
+
+ if(backupDialog){
+   backupDialog.addEventListener('click',(event)=>{
+     if(event.target===backupDialog && typeof backupDialog.close==='function'){
+       backupDialog.close();
+     }
+   });
+ }
  $('logout').onclick=async()=>{await db.auth.signOut();location.href='auth.html';};
  $('refresh').onclick=loadOrders;
  $('search').addEventListener('input',render);
