@@ -45,6 +45,7 @@ $("backFile").addEventListener("change",e=>{backFile=e.target.files[0]||null;try
 $("extraPdf").addEventListener("change",e=>{extraPdf=e.target.files[0]||null;try{if(extraPdf&&extraPdf.type!=="application/pdf")throw Error("Additional document হিসেবে শুধু PDF দিন।");checkFile(extraPdf,"Additional PDF");$("pdfInfo").textContent=extraPdf?`${extraPdf.name} · ${sizeText(extraPdf.size)}`:"কোনো PDF নির্বাচন করা হয়নি";}catch(err){extraPdf=null;e.target.value="";$("pdfInfo").textContent="কোনো PDF নির্বাচন করা হয়নি";msg(err.message,true);}});
 $("qtyMinus").onclick=()=>{$("qty").value=Math.max(1,qty()-1);price();};
 $("qtyPlus").onclick=()=>{$("qty").value=Math.min(100,qty()+1);price();};
+$("qty").addEventListener("input",price);
 $("qty").addEventListener("change",price);
 
 async function upload(file,type,orderId,index){
