@@ -62,7 +62,7 @@ async function init(){
   db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
   const {data,error}=await db.auth.getUser();
   if(error||!data.user){location.href="auth.html?next=%2Fcard-order.html";return;}
-  user=data.user;$("customer").value=user.user_metadata?.full_name||"";msg("Login সফল। Front document আপলোড করে অর্ডার দিন।");buttonState();
+  user=data.user;$("customer").value=user.user_metadata?.full_name||"";await loadCheckoutAddresses();msg("Login সফল। Saved Address নির্বাচন করে Front document আপলোড করুন।");buttonState();
 }
 $("search").addEventListener("input",()=>render($("search").value));
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{side=t.dataset.side;draw();}));
