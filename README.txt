@@ -1,11 +1,12 @@
-OFFERS ONLINE - CUSTOMER PREVIEW / DOWNLOAD BUTTON FIX
+CUSTOMER MY ORDERS - RESTORE FILE PREVIEW AND DOWNLOAD
 
-Replace my-orders.html and my-orders.js in GitHub.
-Keep config.js unchanged. No SQL changes required for this JavaScript fix.
+Replace BOTH my-orders.html and my-orders.js in GitHub with these files.
+This package explicitly restores the uploaded-files section and its Preview
+and Download buttons, while keeping the order status history section.
 
-This fixes the missing click handler and opens the preview tab before requesting
-the signed URL so browser popup blockers do not silently block Preview.
-Download uses a signed URL from the existing private order-files bucket.
+No SQL change is required if the order_files table, owner SELECT policy,
+private order-files bucket, and signed URL storage policies already work.
+The file list is loaded for the signed-in customer's own orders only.
 
-After publishing, hard refresh My Orders with Ctrl+Shift+R.
-If a permission error appears, share the exact error text; do not make the bucket public.
+After publishing, hard refresh with Ctrl+Shift+R. If the section says no files
+or shows a permission error, share the exact message; do not make storage public.
