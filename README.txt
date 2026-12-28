@@ -1,5 +1,8 @@
-OFFERS ONLINE ADMIN SHIPPING/TRACKING RESTORE
+OFFERS ONLINE - CUSTOMER DASHBOARD NAVIGATION UPDATE
 
-Replace ONLY admin.html and admin.js in your website root folder.
-This restores the existing Shipped status workflow, Courier Name and Tracking Number fields (shown only when status is Shipped), Save Shipping, and keeps the UTR/payment status display and completed-submission filter.
-No SQL required if courier_name, tracking_number and submission_complete columns already exist from previous setup. Keep config.js and all other files unchanged. After upload press Ctrl+F5.
+Replace only these 3 files in the same GitHub Pages website root folder:
+1. index.html
+2. script.js
+3. card-order.html
+
+Home page: My Dashboard appears in the navigation only after customer login, beside My Orders. PVC Card Order page: My Dashboard link appears beside My Orders. Dashboard page and database are unchanged. Keep config.js and all other files unchanged. No SQL required. After upload press Ctrl+F5.

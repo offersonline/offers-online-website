@@ -35,6 +35,7 @@ document.getElementById('copySummary').addEventListener('click',async()=>{
   const loginLink = document.getElementById('loginNav');
   const nameLabel = document.getElementById('customerNameNav');
   const ordersLink = document.getElementById('myOrdersNav');
+  const dashboardLink = document.getElementById('customerDashboardNav');
   const logoutLink = document.getElementById('logoutNav');
 
   if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_PUBLISHABLE_KEY ||
@@ -52,6 +53,7 @@ document.getElementById('copySummary').addEventListener('click',async()=>{
     loginLink.hidden = signedIn;
     nameLabel.hidden = !signedIn;
     ordersLink.hidden = !signedIn;
+    dashboardLink.hidden = !signedIn;
     logoutLink.hidden = !signedIn;
     if (signedIn) {
       const fullName = user.user_metadata?.full_name;
