@@ -20,7 +20,7 @@ label{display:block;font-weight:700;font-size:14px;margin:13px 0 6px}input,texta
 .message{margin:12px 0;padding:11px 13px;border-radius:9px;background:#eff6ff;color:#1e40af;display:none;white-space:pre-wrap}.message.error{background:#fef2f2;color:#991b1b}.address-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fbfdff}.address-card b{font-size:16px}.address-card p{margin:6px 0;color:var(--muted);line-height:1.5}.tag{display:inline-block;font-size:12px;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:20px;margin-left:7px}
 .quick{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.quick a{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 16px;text-decoration:none;color:#1d4ed8;font-weight:700}
 @media(max-width:850px){.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){main{margin:20px auto}.welcome h1{font-size:25px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:14px}.stat b{font-size:24px}.grid{grid-template-columns:1fr}.panel{padding:17px}.formrow{grid-template-columns:1fr}header{padding:14px 16px}}
-</style>
+.address-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.address-heading h2{margin-bottom:5px}.address-heading .muted{margin:0}#addressFormWrap{border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;background:#f8fbff}#addressFormWrap[hidden]{display:none!important}</style>
 </head>
 <body>
 <header><div class="brand">OFFERS ONLINE <small>& COMPUTER TRAINING CENTRE · CUSTOMER DASHBOARD</small></div>
@@ -41,7 +41,8 @@ label{display:block;font-weight:700;font-size:14px;margin:13px 0 6px}input,texta
 <label for="phone">মোবাইল নম্বর</label><input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="আপনার মোবাইল নম্বর">
 <div class="actions"><button id="saveProfile">Profile Save</button></div></form><div id="profileMsg" class="message" role="status"></div>
 </section>
-<section class="panel"><h2>My Addresses</h2><p class="muted">একাধিক Delivery Address সংরক্ষণ করতে পারবেন।</p>
+<section class="panel"><div class="address-heading"><div><h2>My Addresses</h2><p class="muted">সংরক্ষিত ঠিকানা দেখুন অথবা নতুন ঠিকানা যোগ করুন।</p></div><button type="button" id="addAddressBtn">＋ Add Address</button></div>
+<div id="addressFormWrap" hidden>
 <form id="addressForm"><input type="hidden" id="addressId">
 <label for="addressTitle">Address Name (যেমন Home / Office)</label><input id="addressTitle" maxlength="50" placeholder="Home" required>
 <label for="recipientName">প্রাপকের নাম</label><input id="recipientName" maxlength="100" required>
@@ -51,7 +52,8 @@ label{display:block;font-weight:700;font-size:14px;margin:13px 0 6px}input,texta
 <div class="formrow"><div><label for="policeStation">থানা</label><input id="policeStation" maxlength="100"></div><div><label for="district">জেলা</label><input id="district" maxlength="100"></div></div>
 <div class="formrow"><div><label for="state">রাজ্য</label><input id="state" maxlength="100" value="West Bengal"></div><div><label for="pincode">PIN Code</label><input id="pincode" inputmode="numeric" maxlength="10" required></div></div>
 <label><input id="isDefault" type="checkbox" style="width:auto;margin-right:7px"> Default Address</label>
-<div class="actions"><button id="saveAddress">Address Save</button><button type="button" class="secondary" id="clearAddress">Clear</button></div></form><div id="addressMsg" class="message" role="status"></div><div id="addressList"></div>
+<div class="actions"><button id="saveAddress">Address Save</button><button type="button" class="secondary" id="clearAddress">Cancel</button></div></form></div>
+<div id="addressMsg" class="message" role="status"></div><div id="addressList"></div>
 </section></div>
 <div class="quick"><a href="my-orders.html">📦 My Orders & Status History</a><a href="card-order.html">＋ নতুন PVC Order</a></div>
 </main>

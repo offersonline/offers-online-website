@@ -29,7 +29,8 @@ $('profileForm').addEventListener('submit',async e=>{
  }catch(x){show('profileMsg','Profile Save হয়নি: '+x.message,true);}finally{$('saveProfile').disabled=false;}
 });
 function clearAddress(){['addressId','addressTitle','recipientName','addressPhone','street','village','postOffice','policeStation','district','pincode'].forEach(id=>$(id).value='');$('state').value='West Bengal';$('isDefault').checked=false;$('saveAddress').textContent='Address Save';}
-$('clearAddress').onclick=clearAddress;
+$('clearAddress').onclick=()=>{clearAddress();$('addressFormWrap').hidden=true;};
+$('addAddressBtn').onclick=()=>{clearAddress();$('addressFormWrap').hidden=false;$('addressTitle').focus();$('addressFormWrap').scrollIntoView({behavior:'smooth',block:'start'});};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let addresses=[];
 async function loadAddresses(){const {data,error}=await db.from('customer_addresses').select('*').eq('user_id',user.id).order('is_default',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;addresses=data||[];
@@ -38,7 +39,7 @@ async function loadAddresses(){const {data,error}=await db.from('customer_addres
 try{await loadAddresses();}catch(e){show('addressMsg','Address লোড হয়নি। SQL Setup দেখুন: '+e.message,true);}
 $('addressList').addEventListener('click',async e=>{
  const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-delete]');
- if(edit){const a=addresses.find(x=>x.id===edit.dataset.edit);if(!a)return;
+ if(edit){const a=addresses.find(x=>x.id===edit.dataset.edit);if(!a)return;$('addressFormWrap').hidden=false;
  $('addressId').value=a.id;$('addressTitle').value=a.address_title||'';$('recipientName').value=a.recipient_name||'';$('addressPhone').value=a.phone||'';$('street').value=a.street_address||'';$('village').value=a.village||'';$('postOffice').value=a.post_office||'';$('policeStation').value=a.police_station||'';$('district').value=a.district||'';$('state').value=a.state||'West Bengal';$('pincode').value=a.pincode||'';$('isDefault').checked=!!a.is_default;$('saveAddress').textContent='Update Address';$('addressForm').scrollIntoView({behavior:'smooth',block:'start'});
  }
  if(del&&confirm('এই Address মুছে ফেলবেন?')){try{const {error}=await db.from('customer_addresses').delete().eq('id',del.dataset.delete).eq('user_id',user.id);if(error)throw error;await loadAddresses();show('addressMsg','Address মুছে ফেলা হয়েছে।');}catch(x){show('addressMsg','Delete হয়নি: '+x.message,true);}}
@@ -49,7 +50,7 @@ $('addressForm').addEventListener('submit',async e=>{
  const payload={user_id:user.id,address_title:$('addressTitle').value.trim(),recipient_name:$('recipientName').value.trim(),phone:$('addressPhone').value.trim(),street_address:$('street').value.trim(),village:$('village').value.trim(),post_office:$('postOffice').value.trim(),police_station:$('policeStation').value.trim(),district:$('district').value.trim(),state:$('state').value.trim(),pincode:$('pincode').value.trim(),is_default:$('isDefault').checked,updated_at:new Date().toISOString()};
  if(payload.is_default){const {error}=await db.from('customer_addresses').update({is_default:false}).eq('user_id',user.id);if(error)throw error;}
  const id=$('addressId').value;const q=id?db.from('customer_addresses').update(payload).eq('id',id).eq('user_id',user.id):db.from('customer_addresses').insert(payload);
- const {error}=await q;if(error)throw error;clearAddress();await loadAddresses();show('addressMsg','Address সফলভাবে সংরক্ষিত হয়েছে।');
+ const {error}=await q;if(error)throw error;clearAddress();$('addressFormWrap').hidden=true;await loadAddresses();show('addressMsg','Address সফলভাবে সংরক্ষিত হয়েছে।');
  }catch(x){show('addressMsg','Address Save হয়নি: '+x.message,true);}finally{$('saveAddress').disabled=false;}
 });
 })();

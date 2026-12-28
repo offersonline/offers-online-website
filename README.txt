@@ -18,3 +18,5 @@ SECURITY:
 - Email is read-only and sourced from the authenticated account.
 - No changes to orders, order_files, storage bucket, existing My Orders files, or Admin Panel.
 - Existing PVC order form is not modified in this step. Address book auto-fill into checkout can be integrated as a separate next step after this dashboard is verified.
+
+UPDATE: Address form is collapsed by default. Click Add Address to open it; Edit opens the same form; Save or Cancel closes it.
