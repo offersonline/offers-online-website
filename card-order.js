@@ -1,23 +1,93 @@
-const cards=["Ayushman Card","ABHA PVC Card","Your Design","APAAR PVC Card","NSDL PAN PVC Card","UTI PAN PVC Card","Voter ID PVC Card","CKYC PVC Card","EPFO / UAN PVC Card","Vaccination Certificate PVC Card","UDID PVC Card","Driving Licence PVC Card","Vehicle RC PVC Card","Ration Card (SPHH)","Ration Card (PHH)","Ration Card (GEN)","Ration Card (AAY)","Ration Card (RKSY-I)","Ration Card (RKSY-II)"];
-const $=id=>document.getElementById(id);let selected="",side="front",files=[],db,user;
-const msg=(t,bad=false)=>{$("orderMessage").textContent=t;$("orderMessage").style.color=bad?"#b42318":"#187044";};
-function render(q=""){$("cardList").innerHTML="";const found=cards.filter(c=>c.toLowerCase().includes(q.toLowerCase()));found.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="carditem"+(selected===c?" selected":"");b.innerHTML=c+"<small>Front & Back preview</small>";b.onclick=()=>{selected=c;$("selectedLabel").textContent=c;$("orderBtn").disabled=!files.length;render($("search").value);draw();};$("cardList").appendChild(b);});$("noResult").hidden=found.length>0;}
-function draw(){$("cardMock").classList.toggle("back",side==="back");$("cardMock").querySelector(".mockcenter").innerHTML=(selected||"PVC CARD")+"<br><small>"+(side==="front"?"Front Side Preview":"Back Side Preview")+"</small>";$("cardMock").querySelector(".mockfoot").textContent=selected?"Sample preview · Upload your own card file":"Select a card from the list";}
-function rate(q){return q===1?70:q<=3?65:q<=6?60:q<=10?55:q<=20?50:45;}
-$("search").oninput=()=>render($("search").value);
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{side=t.dataset.side;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));draw();});
-$("docFile").onchange=e=>{files=[...e.target.files];$("fileNames").textContent=files.length?files.map(f=>f.name).join(", "):"কোনো ফাইল নির্বাচন করা হয়নি";$("orderBtn").disabled=!(selected&&files.length);};
-async function init(){if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY){msg("Supabase config.js পরীক্ষা করুন।",true);return;}db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);const {data:{user:u},error}=await db.auth.getUser();if(error||!u){location.href="auth.html?next=%2Fcard-order.html";return;}user=u;$("customer").value=u.user_metadata?.full_name||"";}
-$("orderBtn").onclick=async()=>{try{
-if(!user||!db){await init();if(!user)return;}const qty=Math.max(1,Math.min(100,parseInt($("qty").value,10)||1)),name=$("customer").value.trim(),phone=$("phone").value.trim();
-if(!selected)throw Error("আগে একটি কার্ড বেছে নিন।");if(!files.length)throw Error("JPG, PNG অথবা PDF ফাইল আপলোড করুন।");if(!name||!phone)throw Error("নাম ও মোবাইল নম্বর দিন।");if(!/^[0-9+\-\s]{10,15}$/.test(phone))throw Error("সঠিক মোবাইল নম্বর দিন।");
-for(const f of files){if(f.size>10*1024*1024)throw Error(f.name+" ১০ MB-এর বেশি।");if(!["image/jpeg","image/png","application/pdf"].includes(f.type))throw Error("শুধু JPG, PNG অথবা PDF ফাইল দিন।");}
-$("orderBtn").disabled=true;msg("অর্ডার জমা হচ্ছে…");
-const {data:services,error:se}=await db.from("services").select("id,name").eq("is_active",true);if(se)throw se;const service=services.find(s=>/pvc/i.test(s.name));if(!service)throw Error("services টেবিলে PVC Card service পাওয়া যায়নি। আগে PVC Card নামে একটি active service যোগ করুন।");
-const unit=rate(qty),delivery=55,amount=qty*unit+delivery,details={card_type:selected,rate_per_card:unit,delivery_charge:delivery,files:files.map(f=>f.name),source:"PVC Card Portal"};
-const {data:order,error:oe}=await db.from("orders").insert({customer_id:user.id,service_id:service.id,customer_name:name,phone,quantity:qty,amount,details,status:"pending"}).select("id,order_number").single();if(oe)throw oe;
-const rows=[];for(let i=0;i<files.length;i++){const f=files[i],safe=f.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${user.id}/${order.id}/${Date.now()}_${i}_${safe}`;const {error:up}=await db.storage.from("order-files").upload(path,f,{contentType:f.type,upsert:false});if(up)throw new Error("অর্ডার তৈরি হয়েছে, কিন্তু ফাইল আপলোড হয়নি: "+up.message);rows.push({order_id:order.id,file_type:f.type==="application/pdf"?"pdf":i===0?"front":i===1?"back":"other",file_name:f.name,storage_path:path});}
-const {error:fe}=await db.from("order_files").insert(rows);if(fe)throw new Error("ফাইল Storage-এ গেছে, কিন্তু order_files-এ রেকর্ড হয়নি: "+fe.message);
-$("summary").hidden=false;$("summary").textContent=`অর্ডার সফলভাবে জমা হয়েছে!\\nOrder ID: ${order.order_number}\\nCard: ${selected}\\nQuantity: ${qty}\\nEstimated total: ₹${amount}\\nStatus: Pending`;msg("অর্ডার জমা হয়েছে। My Orders পেজে অর্ডারের অবস্থা দেখতে পারবেন।");$("orderBtn").textContent="ORDER SUBMITTED";$("orderBtn").disabled=true;
-}catch(err){msg(err.message||"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।",true);$("orderBtn").disabled=false;}};
-render();draw();init();
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const cards = ["Ayushman Card","ABHA PVC Card","Your Design","APAAR PVC Card","NSDL PAN PVC Card","UTI PAN PVC Card","Voter ID PVC Card","CKYC PVC Card","EPFO / UAN PVC Card","Vaccination Certificate PVC Card","UDID PVC Card","Driving Licence PVC Card","Vehicle RC PVC Card","Ration Card (SPHH)","Ration Card (PHH)","Ration Card (GEN)","Ration Card (AAY)","Ration Card (RKSY-I)","Ration Card (RKSY-II)"];
+const MAX_SIZE = 10 * 1024 * 1024;
+const TYPES = ["image/jpeg","image/png","application/pdf"];
+let selected="", side="front", db=null, user=null, frontFile=null, backFile=null, extraPdf=null, objectUrls=[];
+
+function msg(text,bad=false){$("orderMessage").textContent=text;$("orderMessage").style.color=bad?"#b42318":"#187044";}
+function sizeText(n){return n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(2)} MB`;}
+function checkFile(file,label){if(!file)return;if(!TYPES.includes(file.type))throw Error(`${label}: শুধু JPG, PNG অথবা PDF দিন।`);if(file.size>MAX_SIZE)throw Error(`${label}: ফাইল ১০ MB-এর বেশি।`);}
+function preview(file,infoId,previewId,emptyText){
+  $(previewId).innerHTML="";
+  if(!file){$(infoId).textContent=emptyText;return;}
+  $(infoId).textContent=`${file.name} · ${sizeText(file.size)}`;
+  if(file.type==="application/pdf"){const el=document.createElement("span");el.className="pdf-chip";el.textContent="PDF DOCUMENT · "+file.name;$(previewId).appendChild(el);}
+  else{const url=URL.createObjectURL(file);objectUrls.push(url);const img=document.createElement("img");img.src=url;img.alt="Selected document preview";$(previewId).appendChild(img);}
+}
+function unitRate(q){return q===1?70:q<=3?65:q<=6?60:q<=10?55:q<=20?50:45;}
+function qty(){const n=parseInt($("qty").value,10);return Math.max(1,Math.min(100,Number.isFinite(n)?n:1));}
+function price(){const q=qty(),u=unitRate(q);$("qty").value=q;$("unitPrice").textContent=`₹${u}`;$("totalPrice").textContent=`₹${q*u+55}`;}
+function buttonState(){$("orderBtn").disabled=!(selected&&frontFile&&user&&db);}
+function render(q=""){
+  const matches=cards.filter(c=>c.toLowerCase().includes(q.toLowerCase()));$("cardList").innerHTML="";
+  matches.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="carditem"+(selected===c?" selected":"");b.textContent=c;const s=document.createElement("small");s.textContent="Front & Back document supported";b.appendChild(s);b.onclick=()=>{selected=c;$("selectedLabel").textContent=c;render($("search").value);draw();buttonState();};$("cardList").appendChild(b);});
+  $("cardCount").textContent=`${matches.length} Cards`;$("noResult").hidden=matches.length>0;
+}
+function draw(){
+  $("cardMock").classList.toggle("back",side==="back");
+  $("cardMock").querySelector(".mockcenter").innerHTML=`${selected||"PVC CARD"}<small>${side==="front"?"Front Side Preview":"Back Side Preview"}</small>`;
+  $("cardMock").querySelector(".mockfoot").textContent=selected?"Sample preview · Upload your own document":"Select a card from the list";
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.side===side));
+}
+async function init(){
+  if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY){msg("Supabase config.js পরীক্ষা করুন।",true);return;}
+  db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
+  const {data,error}=await db.auth.getUser();
+  if(error||!data.user){location.href="auth.html?next=%2Fcard-order.html";return;}
+  user=data.user;$("customer").value=user.user_metadata?.full_name||"";msg("Login সফল। Front document আপলোড করে অর্ডার দিন।");buttonState();
+}
+$("search").addEventListener("input",()=>render($("search").value));
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{side=t.dataset.side;draw();}));
+$("frontFile").addEventListener("change",e=>{frontFile=e.target.files[0]||null;try{checkFile(frontFile,"Front file");preview(frontFile,"frontInfo","frontPreview","কোনো ফাইল নির্বাচন করা হয়নি");}catch(err){frontFile=null;e.target.value="";preview(null,"frontInfo","frontPreview","কোনো ফাইল নির্বাচন করা হয়নি");msg(err.message,true);}buttonState();});
+$("backFile").addEventListener("change",e=>{backFile=e.target.files[0]||null;try{checkFile(backFile,"Back file");preview(backFile,"backInfo","backPreview","কোনো ফাইল নির্বাচন করা হয়নি");}catch(err){backFile=null;e.target.value="";preview(null,"backInfo","backPreview","কোনো ফাইল নির্বাচন করা হয়নি");msg(err.message,true);}});
+$("extraPdf").addEventListener("change",e=>{extraPdf=e.target.files[0]||null;try{if(extraPdf&&extraPdf.type!=="application/pdf")throw Error("Additional document হিসেবে শুধু PDF দিন।");checkFile(extraPdf,"Additional PDF");$("pdfInfo").textContent=extraPdf?`${extraPdf.name} · ${sizeText(extraPdf.size)}`:"কোনো PDF নির্বাচন করা হয়নি";}catch(err){extraPdf=null;e.target.value="";$("pdfInfo").textContent="কোনো PDF নির্বাচন করা হয়নি";msg(err.message,true);}});
+$("qtyMinus").onclick=()=>{$("qty").value=Math.max(1,qty()-1);price();};
+$("qtyPlus").onclick=()=>{$("qty").value=Math.min(100,qty()+1);price();};
+$("qty").addEventListener("change",price);
+
+async function upload(file,type,orderId,index){
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`${user.id}/${orderId}/${Date.now()}_${index}_${safe}`;
+  const {error}=await db.storage.from("order-files").upload(path,file,{contentType:file.type,upsert:false});
+  if(error)throw error;
+  return {order_id:orderId,file_type:type,file_name:file.name,storage_path:path};
+}
+$("orderBtn").addEventListener("click",async()=>{
+  const btn=$("orderBtn"),paths=[];btn.disabled=true;
+  try{
+    if(!db||!user)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
+    if(!selected)throw Error("আগে একটি PVC Card বেছে নিন।");
+    if(!frontFile)throw Error("Front / Main Document আপলোড করা বাধ্যতামূলক।");
+    checkFile(frontFile,"Front file");checkFile(backFile,"Back file");checkFile(extraPdf,"Additional PDF");
+    if(extraPdf&&extraPdf.type!=="application/pdf")throw Error("Additional document হিসেবে শুধু PDF দিন।");
+    const name=$("customer").value.trim(),phone=$("phone").value.trim();
+    if(!name||!phone)throw Error("আপনার নাম ও মোবাইল নম্বর দিন।");
+    if(!/^[0-9+\\-\\s]{10,15}$/.test(phone))throw Error("সঠিক মোবাইল নম্বর দিন।");
+    const q=qty(),rate=unitRate(q),delivery=55,amount=q*rate+delivery;
+    msg("অর্ডার তৈরি হচ্ছে…");
+    const {data:services,error:se}=await db.from("services").select("id,name").eq("is_active",true);
+    if(se)throw se;
+    const service=(services||[]).find(s=>/pvc/i.test(s.name));
+    if(!service)throw Error("services টেবিলে active PVC Card service পাওয়া যায়নি।");
+    const details={card_type:selected,rate_per_card:rate,delivery_charge:delivery,source:"PVC Card Portal",uploaded_files:{front:frontFile.name,back:backFile?.name||null,additional_pdf:extraPdf?.name||null}};
+    const {data:order,error:oe}=await db.from("orders").insert({customer_id:user.id,service_id:service.id,customer_name:name,phone,quantity:q,amount,details,status:"pending"}).select("id,order_number").single();
+    if(oe)throw oe;
+    const rows=[await upload(frontFile,"front",order.id,0)];paths.push(rows[0].storage_path);
+    if(backFile){const r=await upload(backFile,"back",order.id,1);rows.push(r);paths.push(r.storage_path);}
+    if(extraPdf){const r=await upload(extraPdf,"pdf",order.id,2);rows.push(r);paths.push(r.storage_path);}
+    const {error:fe}=await db.from("order_files").insert(rows);
+    if(fe)throw fe;
+    $("summary").hidden=false;
+    $("summary").textContent=`অর্ডার সফলভাবে জমা হয়েছে!\\nOrder ID: ${order.order_number}\\nCard: ${selected}\\nQuantity: ${q}\\nFront: ${frontFile.name}\\nBack: ${backFile?.name||"Not supplied"}\\nAdditional PDF: ${extraPdf?.name||"Not supplied"}\\nEstimated total: ₹${amount}\\nStatus: Pending`;
+    msg("অর্ডার জমা হয়েছে। My Orders পেজে অর্ডারের অবস্থা দেখতে পারবেন।");btn.textContent="ORDER SUBMITTED";btn.disabled=true;
+  }catch(err){
+    if(paths.length&&db)await db.storage.from("order-files").remove(paths);
+    msg(err.message||"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।",true);
+    buttonState();
+  }
+});
+render();draw();price();init();
+window.addEventListener("beforeunload",()=>objectUrls.forEach(URL.revokeObjectURL));
+})();
