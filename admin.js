@@ -1,0 +1,82 @@
+(async()=>{
+ const $=id=>document.getElementById(id);
+ if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY||
+    String(window.SUPABASE_URL).includes('PASTE_')||String(window.SUPABASE_PUBLISHABLE_KEY).includes('PASTE_')){
+   $('state').textContent='Supabase config.js সেটআপ পাওয়া যায়নি।'; return;
+ }
+ const db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
+ let allOrders=[];
+ $('logout').onclick=async()=>{await db.auth.signOut();location.href='auth.html';};
+ $('refresh').onclick=loadOrders;
+ $('search').addEventListener('input',render);
+ $('statusFilter').addEventListener('change',render);
+
+ const {data:{user},error:authError}=await db.auth.getUser();
+ if(authError||!user){location.href='auth.html';return;}
+ const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('id',user.id).single();
+ if(profileError||profile?.role!=='admin'){
+   $('state').textContent='এই অ্যাকাউন্টের Admin অনুমতি নেই।';
+   $('orders').innerHTML='<tr><td colspan="7" class="empty">Access denied — Admin account দিয়ে Login করুন।</td></tr>';
+   return;
+ }
+ $('state').textContent='Admin হিসেবে লগইন: '+user.email;
+ await loadOrders();
+
+ async function loadOrders(){
+   $('message').textContent='অর্ডার লোড হচ্ছে...';
+   $('orders').innerHTML='<tr><td colspan="7" class="empty">লোড হচ্ছে...</td></tr>';
+   const {data,error}=await db.from('orders')
+     .select('id,order_number,customer_id,customer_name,phone,quantity,amount,status,created_at,services(name),order_files(id,file_type,file_name,storage_path)')
+     .order('created_at',{ascending:false});
+   if(error){
+     $('message').textContent='অর্ডার লোড করা যায়নি: '+error.message;
+     $('orders').innerHTML='<tr><td colspan="7" class="empty">Supabase RLS policy / table relation যাচাই করুন।</td></tr>';return;
+   }
+   allOrders=data||[];
+   $('total').textContent=allOrders.length;
+   $('pending').textContent=allOrders.filter(x=>x.status==='pending').length;
+   $('processing').textContent=allOrders.filter(x=>x.status==='processing').length;
+   $('completed').textContent=allOrders.filter(x=>x.status==='completed').length;
+   $('message').textContent='';
+   render();
+ }
+ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function render(){
+   const q=$('search').value.trim().toLowerCase(), st=$('statusFilter').value;
+   const rows=allOrders.filter(o=>(!st||o.status===st)&&(!q||[o.order_number,o.customer_name,o.phone].some(v=>String(v??'').toLowerCase().includes(q))));
+   if(!rows.length){$('orders').innerHTML='<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';return;}
+   $('orders').innerHTML=rows.map(o=>{
+     const files=(o.order_files||[]).map(f=>`<a href="#" data-path="${esc(f.storage_path)}">${esc(f.file_name||f.file_type||'ফাইল')}</a>`).join('')||'—';
+     const dt=o.created_at?new Date(o.created_at).toLocaleString('en-IN'):'—';
+     return `<tr>
+       <td><b>#${esc(o.order_number)}</b><div class="muted">${esc(o.id).slice(0,8)}</div></td>
+       <td>${esc(o.customer_name||'—')}<div class="muted">${esc(o.phone||'')}</div></td>
+       <td>${esc(o.services?.name||'Service')}</td>
+       <td>${esc(o.quantity)} / ₹${esc(o.amount)}</td>
+       <td class="files">${files}</td>
+       <td><select class="status-select" data-id="${esc(o.id)}" aria-label="Order status">
+         ${['pending','processing','completed','cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+       </select></td><td>${esc(dt)}</td></tr>`;
+   }).join('');
+   document.querySelectorAll('.status-select').forEach(el=>el.addEventListener('change',updateStatus));
+   document.querySelectorAll('.files a').forEach(el=>el.addEventListener('click',openFile));
+ }
+ async function updateStatus(e){
+   const el=e.currentTarget,id=el.dataset.id,newStatus=el.value;
+   el.disabled=true;
+   const {error}=await db.from('orders').update({status:newStatus,updated_at:new Date().toISOString()}).eq('id',id);
+   el.disabled=false;
+   if(error){$('message').textContent='Status আপডেট হয়নি: '+error.message;await loadOrders();return;}
+   const found=allOrders.find(o=>String(o.id)===String(id));if(found)found.status=newStatus;
+   $('message').textContent='অর্ডারের Status আপডেট হয়েছে।';
+   $('pending').textContent=allOrders.filter(x=>x.status==='pending').length;
+   $('processing').textContent=allOrders.filter(x=>x.status==='processing').length;
+   $('completed').textContent=allOrders.filter(x=>x.status==='completed').length;
+ }
+ async function openFile(e){
+   e.preventDefault();const path=e.currentTarget.dataset.path;
+   const {data,error}=await db.storage.from('order-files').createSignedUrl(path,300);
+   if(error){$('message').textContent='ফাইল খোলা যায়নি: '+error.message;return;}
+   window.open(data.signedUrl,'_blank','noopener');
+ }
+})();
