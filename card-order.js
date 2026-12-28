@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const cards = ["Ayushman Card","ABHA PVC Card","Your Design","APAAR PVC Card","NSDL PAN PVC Card","UTI PAN PVC Card","Voter ID PVC Card","CKYC PVC Card","EPFO / UAN PVC Card","Vaccination Certificate PVC Card","UDID PVC Card","Driving Licence PVC Card","Vehicle RC PVC Card","Ration Card (SPHH)","Ration Card (PHH)","Ration Card (GEN)","Ration Card (AAY)","Ration Card (RKSY-I)","Ration Card (RKSY-II)"];
 const MAX_SIZE = 10 * 1024 * 1024;
 const TYPES = ["image/jpeg","image/png","application/pdf"];
-let selected="", side="front", db=null, user=null, frontFile=null, backFile=null, extraPdf=null, objectUrls=[];
+let selected="", side="front", db=null, user=null, frontFile=null, backFile=null, extraPdf=null, objectUrls=[], savedAddresses=[];
 
 function msg(text,bad=false){$("orderMessage").textContent=text;$("orderMessage").style.color=bad?"#b42318":"#187044";}
 function sizeText(n){return n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(2)} MB`;}
@@ -31,12 +31,38 @@ function draw(){
   $("cardMock").querySelector(".mockfoot").textContent=selected?"Sample preview · Upload your own document":"Select a card from the list";
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.side===side));
 }
+function addressText(a){return `${a.recipient_name||""} · ${a.phone||""}\n${a.street_address||""}${a.village?"\n"+a.village:""}${a.post_office?", PO "+a.post_office:""}${a.police_station?", PS "+a.police_station:""}\n${a.district||""}, ${a.state||""} - ${a.pincode||""}`;}
+function selectedAddress(){return savedAddresses.find(a=>a.id===$("savedAddressSelect").value)||null;}
+function applyAddress(a){if(!a)return;$("customer").value=a.recipient_name||"";$("phone").value=a.phone||"";$("selectedAddressPreview").textContent=addressText(a);}
+async function loadCheckoutAddresses(){
+ const select=$("savedAddressSelect");
+ try{const {data,error}=await db.from("customer_addresses").select("*").eq("user_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false});if(error)throw error;savedAddresses=data||[];
+ select.innerHTML="";
+ if(!savedAddresses.length){select.add(new Option("কোনো Saved Address নেই — নতুন ঠিকানা যোগ করুন",""));$("selectedAddressPreview").textContent="অর্ডার জমা দেওয়ার আগে Delivery Address যোগ করুন।";$("newAddressToggle").click();return;}
+ savedAddresses.forEach(a=>select.add(new Option(`${a.address_title||"Address"}${a.is_default?" (Default)":""} — ${a.district||""}`,a.id)));
+ const chosen=savedAddresses.find(a=>a.is_default)||savedAddresses[0];select.value=chosen.id;applyAddress(chosen);
+ }catch(e){select.innerHTML='<option value="">Address লোড করা যায়নি</option>';$("selectedAddressPreview").textContent="Address Book লোড হয়নি: "+e.message;msg("Address লোড করতে সমস্যা হয়েছে। Customer Dashboard-এর SQL setup এবং login পরীক্ষা করুন।",true);}
+}
+$("savedAddressSelect").addEventListener("change",()=>applyAddress(selectedAddress()));
+$("newAddressToggle").addEventListener("click",()=>{$("checkoutAddressForm").hidden=false;$("newAddressTitle").focus();});
+$("cancelCheckoutAddress").addEventListener("click",()=>{$("checkoutAddressForm").hidden=true;});
+$("saveCheckoutAddress").addEventListener("click",async()=>{
+ const btn=$("saveCheckoutAddress"),message=$("addressFormMessage");btn.disabled=true;message.textContent="";
+ try{
+ const payload={user_id:user.id,address_title:$("newAddressTitle").value.trim()||"Checkout Address",recipient_name:$("newRecipientName").value.trim(),phone:$("newAddressPhone").value.trim(),street_address:$("newStreet").value.trim(),village:$("newVillage").value.trim(),post_office:$("newPostOffice").value.trim(),police_station:$("newPoliceStation").value.trim(),district:$("newDistrict").value.trim(),state:$("newState").value.trim()||"West Bengal",pincode:$("newPincode").value.trim(),is_default:$("newIsDefault").checked,updated_at:new Date().toISOString()};
+ if(!payload.recipient_name||!payload.phone||!payload.street_address||!payload.district||!payload.pincode)throw Error("প্রাপকের নাম, মোবাইল, সম্পূর্ণ ঠিকানা, জেলা ও PIN Code পূরণ করুন।");
+ if(!/^[0-9+\-\s]{10,15}$/.test(payload.phone))throw Error("সঠিক মোবাইল নম্বর দিন।");
+ if(payload.is_default){const {error}=await db.from("customer_addresses").update({is_default:false}).eq("user_id",user.id);if(error)throw error;}
+ const {data,error}=await db.from("customer_addresses").insert(payload).select("id").single();if(error)throw error;
+ await loadCheckoutAddresses();$("savedAddressSelect").value=data.id;applyAddress(selectedAddress());$("checkoutAddressForm").hidden=true;message.textContent="Address সংরক্ষিত হয়েছে।";
+ }catch(e){message.textContent=e.message||"Address সংরক্ষণ করা যায়নি।";}finally{btn.disabled=false;}
+});
 async function init(){
   if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY){msg("Supabase config.js পরীক্ষা করুন।",true);return;}
   db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
   const {data,error}=await db.auth.getUser();
   if(error||!data.user){location.href="auth.html?next=%2Fcard-order.html";return;}
-  user=data.user;msg("Login সফল। ফাইল বেছে নিয়ে Continue করুন।");buttonState();
+  user=data.user;$("customer").value=user.user_metadata?.full_name||"";msg("Login সফল। Front document আপলোড করে অর্ডার দিন।");buttonState();
 }
 $("search").addEventListener("input",()=>render($("search").value));
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{side=t.dataset.side;draw();}));
@@ -57,33 +83,37 @@ async function upload(file,type,orderId,index){
 }
 $("orderBtn").addEventListener("click",async()=>{
   const btn=$("orderBtn"),paths=[];btn.disabled=true;
-  let createdOrderId=null;
   try{
     if(!db||!user)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
     if(!selected)throw Error("আগে একটি PVC Card বেছে নিন।");
     if(!frontFile)throw Error("Front / Main Document আপলোড করা বাধ্যতামূলক।");
     checkFile(frontFile,"Front file");checkFile(backFile,"Back file");checkFile(extraPdf,"Additional PDF");
     if(extraPdf&&extraPdf.type!=="application/pdf")throw Error("Additional document হিসেবে শুধু PDF দিন।");
+    const address=selectedAddress();
+    if(!address)throw Error("Delivery Address নির্বাচন করুন অথবা নতুন ঠিকানা যোগ করুন।");
+    const name=$("customer").value.trim(),phone=$("phone").value.trim();
+    if(!name||!phone)throw Error("আপনার নাম ও মোবাইল নম্বর দিন।");
+    if(!/^[0-9+\\-\\s]{10,15}$/.test(phone))throw Error("সঠিক মোবাইল নম্বর দিন।");
     const q=qty(),rate=unitRate(q),delivery=55,amount=q*rate+delivery;
-    msg("অর্ডার ও ফাইল তৈরি হচ্ছে…");
+    msg("অর্ডার তৈরি হচ্ছে…");
     const {data:services,error:se}=await db.from("services").select("id,name").eq("is_active",true);
     if(se)throw se;
     const service=(services||[]).find(s=>/pvc/i.test(s.name));
     if(!service)throw Error("services টেবিলে active PVC Card service পাওয়া যায়নি।");
-    const details={card_type:selected,rate_per_card:rate,delivery_charge:delivery,source:"PVC Card Portal",uploaded_files:{front:frontFile.name,back:backFile?.name||null,additional_pdf:extraPdf?.name||null}};
-    const {data:order,error:oe}=await db.from("orders").insert({customer_id:user.id,service_id:service.id,customer_name:user.user_metadata?.full_name||"Customer",phone:user.user_metadata?.phone||"Pending",quantity:q,amount,details,status:"pending",payment_status:"pending_payment"}).select("id,order_number").single();
+    const details={card_type:selected,rate_per_card:rate,delivery_charge:delivery,source:"PVC Card Portal",shipping_address:{address_title:address.address_title,recipient_name:address.recipient_name,phone:address.phone,street_address:address.street_address,village:address.village,post_office:address.post_office,police_station:address.police_station,district:address.district,state:address.state,pincode:address.pincode},uploaded_files:{front:frontFile.name,back:backFile?.name||null,additional_pdf:extraPdf?.name||null}};
+    const {data:order,error:oe}=await db.from("orders").insert({customer_id:user.id,service_id:service.id,customer_name:name,phone,quantity:q,amount,details,status:"pending"}).select("id,order_number").single();
     if(oe)throw oe;
-    createdOrderId=order.id;
     const rows=[await upload(frontFile,"front",order.id,0)];paths.push(rows[0].storage_path);
     if(backFile){const r=await upload(backFile,"back",order.id,1);rows.push(r);paths.push(r.storage_path);}
     if(extraPdf){const r=await upload(extraPdf,"pdf",order.id,2);rows.push(r);paths.push(r.storage_path);}
     const {error:fe}=await db.from("order_files").insert(rows);
     if(fe)throw fe;
-    location.href=`address.html?order=${encodeURIComponent(order.id)}`;
+    $("summary").hidden=false;
+    $("summary").textContent=`অর্ডার সফলভাবে জমা হয়েছে!\\nOrder ID: ${order.order_number}\\nCard: ${selected}\\nQuantity: ${q}\\nFront: ${frontFile.name}\\nBack: ${backFile?.name||"Not supplied"}\\nAdditional PDF: ${extraPdf?.name||"Not supplied"}\\nEstimated total: ₹${amount}\\nStatus: Pending`;
+    msg("অর্ডার জমা হয়েছে। My Orders পেজে অর্ডারের অবস্থা দেখতে পারবেন।");btn.textContent="ORDER SUBMITTED";btn.disabled=true;
   }catch(err){
     if(paths.length&&db)await db.storage.from("order-files").remove(paths);
-    if(createdOrderId&&db)await db.from("orders").delete().eq("id",createdOrderId).eq("customer_id",user.id);
-    msg(err.message||"অর্ডার তৈরি হয়নি। আবার চেষ্টা করুন।",true);
+    msg(err.message||"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।",true);
     buttonState();
   }
 });
