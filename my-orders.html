@@ -18,7 +18,12 @@ button,a.btn{border:0;border-radius:10px;padding:11px 18px;background:var(--blue
 button:hover,a.btn:hover{filter:brightness(.96)}button:disabled{opacity:.6;cursor:wait}
 .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #1e293b0a}
 #message{font-size:16px;font-weight:600;margin:0 0 16px}
-.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 3px 12px #1e293b08}
+.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 3px 12px #1e293b08;transition:background .2s,border-color .2s}
+.order.status-pending{background:#f2f6ff;border-color:#cbdaf7}
+.order.status-processing{background:#fff8e8;border-color:#f1d99a}
+.order.status-shipped{background:#eef7ff;border-color:#c7def5}
+.order.status-completed{background:#effaf2;border-color:#c6e8d0}
+.order.status-cancelled{background:#fff1f1;border-color:#f1cccc}
 .orderhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:1px solid #edf1f6}
 .order-main{min-width:0;flex:1}
 .order-number{font-size:21px;font-weight:800;line-height:1.35;margin-bottom:5px}
@@ -31,7 +36,7 @@ button:hover,a.btn:hover{filter:brightness(.96)}button:disabled{opacity:.6;curso
 .payment-label{font-size:15px;font-weight:700}.payment-label span{color:#9a6700}
 a.pay-now{background:#0f766e;padding:10px 20px;font-size:16px;min-height:46px}
 .section-title{font-size:18px;font-weight:800;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
-.files{margin:0;padding:6px 15px;background:#f8fafc;border:1px solid #e5edf7;border-radius:13px}
+.files{margin:0;padding:6px 15px;background:rgba(255,255,255,.72);border:1px solid #e5edf7;border-radius:13px}
 .file-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #e3eaf2}
 .file-row:last-child{border-bottom:0}
 .file-info{min-width:0;flex:1}
@@ -58,5 +63,5 @@ a.pay-now{background:#0f766e;padding:10px 20px;font-size:16px;min-height:46px}
 <section class="panel"><div id="message" class="muted">অর্ডার লোড হচ্ছে...</div><div id="orders"></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="my-orders.js?v=9"></script>
+<script src="config.js"></script><script src="my-orders.js?v=10"></script>
 </body></html>
