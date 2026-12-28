@@ -30,17 +30,17 @@ document.getElementById('copySummary').addEventListener('click',async()=>{
 });
 
 
-// Customer session: Supabase persists the login in this browser until logout.
+// Customer session and account dropdown.
 (async () => {
   const loginLink = document.getElementById('loginNav');
-  const nameLabel = document.getElementById('customerNameNav');
-  const ordersLink = document.getElementById('myOrdersNav');
-  const dashboardLink = document.getElementById('customerDashboardNav');
+  const menu = document.getElementById('customerMenu');
+  const trigger = document.getElementById('customerNameNav');
+  const panel = document.getElementById('customerMenuPanel');
   const logoutLink = document.getElementById('logoutNav');
 
   if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_PUBLISHABLE_KEY ||
       window.SUPABASE_URL.includes('PASTE_') || window.SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')) {
-    return; // Keep the public home page usable if Supabase has not been configured.
+    return;
   }
 
   const supabaseClient = window.supabase.createClient(
@@ -48,31 +48,43 @@ document.getElementById('copySummary').addEventListener('click',async()=>{
     window.SUPABASE_PUBLISHABLE_KEY
   );
 
+  function closeMenu() {
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  }
   function showSignedIn(user) {
     const signedIn = !!user;
     loginLink.hidden = signedIn;
-    nameLabel.hidden = !signedIn;
-    ordersLink.hidden = !signedIn;
-    dashboardLink.hidden = !signedIn;
-    logoutLink.hidden = !signedIn;
+    menu.hidden = !signedIn;
     if (signedIn) {
       const fullName = user.user_metadata?.full_name;
       const emailName = user.email ? user.email.split('@')[0] : 'Customer';
-      nameLabel.textContent = `Hi, ${fullName || emailName}`;
+      trigger.textContent = `Hi, ${fullName || emailName} ▾`;
     } else {
-      nameLabel.textContent = '';
+      trigger.textContent = 'Hi, Customer ▾';
+      closeMenu();
     }
   }
 
-  // Read the saved session first, then keep the header in sync with login/logout.
+  trigger.addEventListener('click', () => {
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    trigger.setAttribute('aria-expanded', String(opening));
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
+
   const { data: { session } } = await supabaseClient.auth.getSession();
   showSignedIn(session?.user || null);
-
   supabaseClient.auth.onAuthStateChange((_event, newSession) => {
     showSignedIn(newSession?.user || null);
   });
 
-  logoutLink.addEventListener('click', async (event) => {
+  logoutLink.addEventListener('click', async event => {
     event.preventDefault();
     logoutLink.textContent = 'Logging out…';
     logoutLink.style.pointerEvents = 'none';

@@ -1,8 +1,12 @@
-OFFERS ONLINE - CUSTOMER DASHBOARD NAVIGATION UPDATE
+OFFERS ONLINE - HOME CUSTOMER DROPDOWN MENU
 
-Replace only these 3 files in the same GitHub Pages website root folder:
+Replace only:
 1. index.html
 2. script.js
-3. card-order.html
 
-Home page: My Dashboard appears in the navigation only after customer login, beside My Orders. PVC Card Order page: My Dashboard link appears beside My Orders. Dashboard page and database are unchanged. Keep config.js and all other files unchanged. No SQL required. After upload press Ctrl+F5.
+The signed-in customer name (Hi, User) becomes a dropdown trigger. Clicking it opens:
+- Customer Dashboard
+- My Orders
+- Logout
+
+The menu is hidden when logged out; Login / Register is shown instead. Supports desktop and mobile navigation. PVC order page and all other files are unchanged. Keep config.js unchanged. No SQL required. After upload press Ctrl+F5.
