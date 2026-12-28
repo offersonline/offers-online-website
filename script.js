@@ -56,6 +56,8 @@ document.getElementById('copySummary').addEventListener('click',async()=>{
     const signedIn = !!user;
     loginLink.hidden = signedIn;
     menu.hidden = !signedIn;
+    loginLink.style.display = signedIn ? 'none' : '';
+    menu.style.display = signedIn ? 'inline-flex' : 'none';
     if (signedIn) {
       const fullName = user.user_metadata?.full_name;
       const emailName = user.email ? user.email.split('@')[0] : 'Customer';
