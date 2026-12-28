@@ -1,0 +1,14 @@
+HOME PAGE CUSTOMER SESSION UPDATE
+
+Replace only these two files in the GitHub repository root:
+- index.html
+- script.js
+
+Do NOT replace config.js. Keep the existing config.js with your Supabase Project URL and Publishable Key.
+
+This adds Supabase session persistence to the home page header:
+- When logged out: Login / Register is shown.
+- When logged in: customer name, My Orders and Logout are shown.
+- Supabase JS default auth storage persists the session in this browser until logout or browser site data is cleared.
+
+After upload and Commit changes, open the home page and refresh. Login once, then return Home. Test by opening another tab/page and coming back. Do not share passwords, reset links, access tokens, or secret/service_role keys.

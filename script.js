@@ -28,3 +28,60 @@ document.getElementById('copySummary').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(currentSummary);document.getElementById('copySummary').textContent='Copied ✓';}
   catch(e){alert(currentSummary);}
 });
+
+
+// Customer session: Supabase persists the login in this browser until logout.
+(async () => {
+  const loginLink = document.getElementById('loginNav');
+  const nameLabel = document.getElementById('customerNameNav');
+  const ordersLink = document.getElementById('myOrdersNav');
+  const logoutLink = document.getElementById('logoutNav');
+
+  if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_PUBLISHABLE_KEY ||
+      window.SUPABASE_URL.includes('PASTE_') || window.SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')) {
+    return; // Keep the public home page usable if Supabase has not been configured.
+  }
+
+  const supabaseClient = window.supabase.createClient(
+    window.SUPABASE_URL,
+    window.SUPABASE_PUBLISHABLE_KEY
+  );
+
+  function showSignedIn(user) {
+    const signedIn = !!user;
+    loginLink.hidden = signedIn;
+    nameLabel.hidden = !signedIn;
+    ordersLink.hidden = !signedIn;
+    logoutLink.hidden = !signedIn;
+    if (signedIn) {
+      const fullName = user.user_metadata?.full_name;
+      const emailName = user.email ? user.email.split('@')[0] : 'Customer';
+      nameLabel.textContent = `Hi, ${fullName || emailName}`;
+    } else {
+      nameLabel.textContent = '';
+    }
+  }
+
+  // Read the saved session first, then keep the header in sync with login/logout.
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  showSignedIn(session?.user || null);
+
+  supabaseClient.auth.onAuthStateChange((_event, newSession) => {
+    showSignedIn(newSession?.user || null);
+  });
+
+  logoutLink.addEventListener('click', async (event) => {
+    event.preventDefault();
+    logoutLink.textContent = 'Logging out…';
+    logoutLink.style.pointerEvents = 'none';
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+      alert('Logout করা যায়নি: ' + error.message);
+      logoutLink.textContent = 'Logout';
+      logoutLink.style.pointerEvents = '';
+      return;
+    }
+    showSignedIn(null);
+    window.location.href = 'index.html';
+  });
+})();
