@@ -1,15 +1,16 @@
-Offers Online Admin Panel - Cancelled Status Fix
+OFFERS ONLINE ADMIN PANEL - FILE PREVIEW & DOWNLOAD UPDATE
 
-Replace admin.html and admin.js in your GitHub repository.
-Keep config.js unchanged.
+Replace admin.html and admin.js in your GitHub repository with the files in this ZIP.
+Keep config.js unchanged. No new SQL changes are required.
 
-The status update now verifies that Supabase actually returned the updated row.
-If RLS blocks the update or the database rejects the cancelled status, the
-Admin Panel will show the actual error instead of silently claiming success.
-A Cancelled count has also been added to the dashboard.
+Admin order rows now show each uploaded file separately:
+- Front Side
+- Back Side
+- Additional PDF
+Each file has Preview and Download controls. Both use short-lived signed URLs
+from the existing private `order-files` bucket; the bucket remains private.
 
-If the message reports a permission/RLS issue, run ADMIN_PANEL_SETUP.sql
-in Supabase SQL Editor using the same admin policies already supplied.
-If Supabase reports a check constraint or invalid enum value, share that
-exact error before changing the database schema.
-After publishing, open admin.html and press Ctrl+Shift+R.
+The dashboard also includes a Cancelled count, and status updates verify that
+Supabase returned the updated order row.
+
+After GitHub Pages publishes the update, open admin.html and press Ctrl+Shift+R.

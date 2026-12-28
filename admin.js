@@ -47,7 +47,16 @@
    const rows=allOrders.filter(o=>(!st||o.status===st)&&(!q||[o.order_number,o.customer_name,o.phone].some(v=>String(v??'').toLowerCase().includes(q))));
    if(!rows.length){$('orders').innerHTML='<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';return;}
    $('orders').innerHTML=rows.map(o=>{
-     const files=(o.order_files||[]).map(f=>`<a href="#" data-path="${esc(f.storage_path)}">${esc(f.file_name||f.file_type||'ফাইল')}</a>`).join('')||'—';
+     const files=(o.order_files||[]).map(f=>{
+       const kind=String(f.file_type||'file').toLowerCase();
+       const label=kind==='front'?'Front Side':kind==='back'?'Back Side':kind==='pdf'?'Additional PDF':'Document';
+       return `<div class="file-item">
+         <span class="file-kind">${label}</span>
+         <span class="file-name">${esc(f.file_name||'ফাইল')}</span>
+         <button type="button" class="file-action preview" data-action="preview" data-path="${esc(f.storage_path)}" data-name="${esc(f.file_name||'file')}">Preview</button>
+         <button type="button" class="file-action download" data-action="download" data-path="${esc(f.storage_path)}" data-name="${esc(f.file_name||'file')}">Download</button>
+       </div>`;
+     }).join('')||'—';
      const dt=o.created_at?new Date(o.created_at).toLocaleString('en-IN'):'—';
      return `<tr>
        <td><b>#${esc(o.order_number)}</b><div class="muted">${esc(o.id).slice(0,8)}</div></td>
@@ -60,30 +69,17 @@
        </select></td><td>${esc(dt)}</td></tr>`;
    }).join('');
    document.querySelectorAll('.status-select').forEach(el=>el.addEventListener('change',updateStatus));
-   document.querySelectorAll('.files a').forEach(el=>el.addEventListener('click',openFile));
+   document.querySelectorAll('.file-action').forEach(el=>el.addEventListener('click',openFile));
  }
  async function updateStatus(e){
    const el=e.currentTarget,id=el.dataset.id,newStatus=el.value;
    el.disabled=true;
-   const previousStatus=allOrders.find(o=>String(o.id)===String(id))?.status||'';
-   $('message').textContent='Status সংরক্ষণ হচ্ছে...';
-   const {data:updated,error}=await db.from('orders')
-     .update({status:newStatus,updated_at:new Date().toISOString()})
-     .eq('id',id)
-     .select('id,status')
-     .maybeSingle();
+   const {data:updated,error}=await db.from('orders').update({status:newStatus,updated_at:new Date().toISOString()}).eq('id',id).select('id,status').maybeSingle();
    el.disabled=false;
-   if(error){
-     $('message').textContent='Status আপডেট হয়নি: '+error.message;
-     await loadOrders();return;
-   }
-   if(!updated){
-     $('message').textContent='Status পরিবর্তন হয়নি। Admin UPDATE RLS policy এবং orders টেবিলের permission পরীক্ষা করতে হবে।';
-     await loadOrders();return;
-   }
-   const found=allOrders.find(o=>String(o.id)===String(id));
-   if(found)found.status=updated.status;
-   $('message').textContent=`অর্ডার #${id.slice(0,8)}: ${previousStatus} → ${updated.status} সংরক্ষিত হয়েছে।`;
+   if(error){$('message').textContent='Status আপডেট হয়নি: '+error.message;await loadOrders();return;}
+   if(!updated){$('message').textContent='Status সংরক্ষিত হয়নি। Admin UPDATE permission পরীক্ষা করুন।';await loadOrders();return;}
+   const found=allOrders.find(o=>String(o.id)===String(id));if(found)found.status=updated.status;
+   $('message').textContent='অর্ডারের Status আপডেট হয়েছে।';
    $('pending').textContent=allOrders.filter(x=>x.status==='pending').length;
    $('processing').textContent=allOrders.filter(x=>x.status==='processing').length;
    $('completed').textContent=allOrders.filter(x=>x.status==='completed').length;
@@ -91,9 +87,18 @@
    $('cancelled').textContent=allOrders.filter(x=>x.status==='cancelled').length;
  }
  async function openFile(e){
-   e.preventDefault();const path=e.currentTarget.dataset.path;
-   const {data,error}=await db.storage.from('order-files').createSignedUrl(path,300);
+   const button=e.currentTarget;
+   const path=button.dataset.path;
+   const filename=button.dataset.name||'download';
+   const action=button.dataset.action;
+   button.disabled=true;
+   $('message').textContent=action==='download'?'ডাউনলোড লিংক তৈরি হচ্ছে...':'Preview তৈরি হচ্ছে...';
+   const options=action==='download'?{download:filename}:{};
+   const {data,error}=await db.storage.from('order-files').createSignedUrl(path,300,options);
+   button.disabled=false;
    if(error){$('message').textContent='ফাইল খোলা যায়নি: '+error.message;return;}
-   window.open(data.signedUrl,'_blank','noopener');
+   const opened=window.open(data.signedUrl,'_blank','noopener');
+   if(!opened && action==='preview') $('message').textContent='Popup blocked হয়েছে। Browser-এ pop-up allow করে আবার Preview চাপুন।';
+   else $('message').textContent=action==='download'?'Download শুরু হয়েছে।':'ফাইল Preview খোলা হয়েছে।';
  }
 })();
