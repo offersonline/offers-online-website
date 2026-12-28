@@ -1,13 +1,15 @@
-OFFERS ONLINE - PVC ORDER PAGE DESIGN FIX v3
+Offers Online Admin Panel - Cancelled Status Fix
 
-Replace these three files in your website repository:
-1. card-order.html
-2. card-order.css
-3. card-order.js
+Replace admin.html and admin.js in your GitHub repository.
+Keep config.js unchanged.
 
-Keep config.js and your existing Supabase SQL/database settings unchanged.
-After publishing, hard refresh the page with Ctrl + Shift + R.
+The status update now verifies that Supabase actually returned the updated row.
+If RLS blocks the update or the database rejects the cancelled status, the
+Admin Panel will show the actual error instead of silently claiming success.
+A Cancelled count has also been added to the dashboard.
 
-This update improves the upload area, adds clearer file selection cards,
-improves quantity +/- feedback and updates the price while typing.
-The current displayed prices and delivery charge remain demo values.
+If the message reports a permission/RLS issue, run ADMIN_PANEL_SETUP.sql
+in Supabase SQL Editor using the same admin policies already supplied.
+If Supabase reports a check constraint or invalid enum value, share that
+exact error before changing the database schema.
+After publishing, open admin.html and press Ctrl+Shift+R.

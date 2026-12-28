@@ -37,6 +37,7 @@
    $('pending').textContent=allOrders.filter(x=>x.status==='pending').length;
    $('processing').textContent=allOrders.filter(x=>x.status==='processing').length;
    $('completed').textContent=allOrders.filter(x=>x.status==='completed').length;
+   $('cancelled').textContent=allOrders.filter(x=>x.status==='cancelled').length;
    $('message').textContent='';
    render();
  }
@@ -64,14 +65,30 @@
  async function updateStatus(e){
    const el=e.currentTarget,id=el.dataset.id,newStatus=el.value;
    el.disabled=true;
-   const {error}=await db.from('orders').update({status:newStatus,updated_at:new Date().toISOString()}).eq('id',id);
+   const previousStatus=allOrders.find(o=>String(o.id)===String(id))?.status||'';
+   $('message').textContent='Status সংরক্ষণ হচ্ছে...';
+   const {data:updated,error}=await db.from('orders')
+     .update({status:newStatus,updated_at:new Date().toISOString()})
+     .eq('id',id)
+     .select('id,status')
+     .maybeSingle();
    el.disabled=false;
-   if(error){$('message').textContent='Status আপডেট হয়নি: '+error.message;await loadOrders();return;}
-   const found=allOrders.find(o=>String(o.id)===String(id));if(found)found.status=newStatus;
-   $('message').textContent='অর্ডারের Status আপডেট হয়েছে।';
+   if(error){
+     $('message').textContent='Status আপডেট হয়নি: '+error.message;
+     await loadOrders();return;
+   }
+   if(!updated){
+     $('message').textContent='Status পরিবর্তন হয়নি। Admin UPDATE RLS policy এবং orders টেবিলের permission পরীক্ষা করতে হবে।';
+     await loadOrders();return;
+   }
+   const found=allOrders.find(o=>String(o.id)===String(id));
+   if(found)found.status=updated.status;
+   $('message').textContent=`অর্ডার #${id.slice(0,8)}: ${previousStatus} → ${updated.status} সংরক্ষিত হয়েছে।`;
    $('pending').textContent=allOrders.filter(x=>x.status==='pending').length;
    $('processing').textContent=allOrders.filter(x=>x.status==='processing').length;
    $('completed').textContent=allOrders.filter(x=>x.status==='completed').length;
+   $('cancelled').textContent=allOrders.filter(x=>x.status==='cancelled').length;
+   $('cancelled').textContent=allOrders.filter(x=>x.status==='cancelled').length;
  }
  async function openFile(e){
    e.preventDefault();const path=e.currentTarget.dataset.path;
