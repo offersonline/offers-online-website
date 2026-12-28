@@ -23,6 +23,17 @@
     th{color:#475569;background:#f8fafc}.status{font-weight:700;text-transform:capitalize}.ship-fields{display:grid;gap:6px;min-width:145px;margin-top:8px}.ship-fields input{width:100%;min-width:130px;border:1px solid #cbd5e1;border-radius:7px;padding:7px;font-size:12px}.ship-fields button{font-size:11px;padding:7px 8px;background:#0f766e}
     .files .file-item{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0;padding:7px;background:#f8fafc;border:1px solid #e8edf4;border-radius:8px}.files .file-name{font-weight:600;color:#334155;max-width:160px;overflow-wrap:anywhere}.file-kind{font-size:10px;color:#64748b;background:#e8eef7;padding:3px 6px;border-radius:5px}.file-action{font-size:11px;padding:6px 9px;border-radius:6px}.file-action.preview{background:#e0edff;color:#1d4ed8}.file-action.download{background:#e8f7ee;color:#166534}.empty{padding:24px;text-align:center;color:#64748b}
     .notice{padding:12px;background:#eff6ff;border-radius:9px;color:#1e40af;font-size:13px}
+    .head-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .backup-trigger{background:#166534}
+    .backup-dialog{width:min(520px,calc(100% - 24px));border:0;border-radius:14px;padding:0;box-shadow:0 20px 60px #0004}
+    .backup-dialog::backdrop{background:#0f172a88}
+    .backup-dialog-inner{padding:20px}
+    .backup-dialog-inner h2{margin:0 0 8px;font-size:20px}
+    .backup-action-list{display:grid;gap:10px;margin:16px 0}
+    .backup-action-list button{width:100%;text-align:left;padding:13px}
+    .backup-action-list button:disabled{opacity:.65;cursor:not-allowed}
+    .backup-help{font-size:12px;line-height:1.55;color:#64748b}
+    .backup-dialog-close{background:#e2e8f0;color:#172033}
     @media(max-width:600px){.wrap{margin:14px auto}.panel{padding:12px}h1{font-size:21px}}
   </style>
 </head>
@@ -31,8 +42,21 @@
   <main class="wrap">
     <div class="head">
       <div><div class="muted">OFFERS ONLINE & COMPUTER TRAINING CENTRE</div><h1>অর্ডার ম্যানেজমেন্ট</h1><div id="state" class="muted">অ্যাকাউন্ট যাচাই হচ্ছে...</div></div>
-      <div><button class="secondary" onclick="location.href='index.html'">Main Website</button> <button id="logout">Logout</button></div>
+      <div class="head-actions"><button class="secondary" onclick="location.href='index.html'">Main Website</button> <button id="backupMenu" class="backup-trigger" type="button">Backup &amp; Restore</button> <button id="logout">Logout</button></div>
     </div>
+    <dialog id="backupDialog" class="backup-dialog" aria-labelledby="backupTitle">
+      <div class="backup-dialog-inner">
+        <h2 id="backupTitle">Backup &amp; Restore</h2>
+        <p class="muted">Website, Database এবং Customer Files-এর Backup ও Restore এখান থেকে পরিচালনা করা হবে।</p>
+        <div class="backup-action-list">
+          <button type="button" disabled>⬇ Download Full Backup — সেটআপ বাকি</button>
+          <button type="button" disabled>↥ Restore Full Backup — সেটআপ বাকি</button>
+          <button type="button" disabled>◷ Backup History — সেটআপ বাকি</button>
+        </div>
+        <p class="backup-help">নিরাপত্তার জন্য Server-side Backup Service সম্পূর্ণভাবে যুক্ত ও পরীক্ষা না হওয়া পর্যন্ত এই অপশনগুলো নিষ্ক্রিয় থাকবে। এখানে কোনো Secret Key রাখা হবে না।</p>
+        <div style="text-align:right;margin-top:14px"><button id="closeBackupDialog" class="backup-dialog-close" type="button">Close</button></div>
+      </div>
+    </dialog>
     <section class="panel">
       <div class="stats">
         <div class="stat"><span class="muted">মোট অর্ডার</span><b id="total">—</b></div>

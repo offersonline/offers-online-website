@@ -6,6 +6,9 @@
  }
  const db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
  let allOrders=[];
+ const backupDialog=$('backupDialog');
+ $('backupMenu').addEventListener('click',()=>backupDialog.showModal());
+ $('closeBackupDialog').addEventListener('click',()=>backupDialog.close());
  $('logout').onclick=async()=>{await db.auth.signOut();location.href='auth.html';};
  $('refresh').onclick=loadOrders;
  $('search').addEventListener('input',render);
