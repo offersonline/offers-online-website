@@ -1,16 +1,18 @@
-OFFERS ONLINE ADMIN PANEL - FILE PREVIEW & DOWNLOAD UPDATE
+OFFERS ONLINE - CUSTOMER FILE PREVIEW & DOWNLOAD
 
-Replace admin.html and admin.js in your GitHub repository with the files in this ZIP.
-Keep config.js unchanged. No new SQL changes are required.
+Replace my-orders.html and my-orders.js in your GitHub repository.
+Keep config.js and admin files unchanged.
 
-Admin order rows now show each uploaded file separately:
-- Front Side
-- Back Side
-- Additional PDF
-Each file has Preview and Download controls. Both use short-lived signed URLs
-from the existing private `order-files` bucket; the bucket remains private.
+Customers can preview and download the Front Side, Back Side and Additional PDF
+files they uploaded for each of their own orders. The files are served through
+short-lived signed URLs from the existing private `order-files` bucket.
 
-The dashboard also includes a Cancelled count, and status updates verify that
-Supabase returned the updated order row.
+The existing Order Status History feature is retained. No new SQL is required
+if ORDER_STATUS_HISTORY_SETUP.sql was already run successfully.
 
-After GitHub Pages publishes the update, open admin.html and press Ctrl+Shift+R.
+IMPORTANT: The customer must have SELECT permission on their own rows in
+public.order_files, and the private Storage bucket must permit the owner to
+create signed URLs for their own files. If the page shows a permission error,
+send the exact error message; do not make the bucket public.
+
+After GitHub Pages publishes, sign in as a customer and open My Orders.

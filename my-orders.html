@@ -1,1 +1,37 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Orders | Offers Online</title><link rel="stylesheet" href="style.css"><style>.orders{max-width:900px;margin:45px auto;padding:0 20px}.orderbox{background:white;border:1px solid #e5ebf3;border-radius:14px;padding:22px;margin:15px 0}.muted{color:#66758a;font-size:13px}button{padding:10px 15px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer}</style></head><body><div class="topbar">OFFERS ONLINE · Customer Dashboard</div><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">OO</span><span><strong>OFFERS ONLINE</strong><small>& Computer Training Centre</small></span></a><button id="logout">Logout</button></header><main class="orders"><div class="eyebrow">CUSTOMER DASHBOARD</div><h1>My Orders</h1><p class="muted" id="state">Loading account…</p><div id="list"></div><a href="index.html">← Main Website</a></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="my-orders.js"></script></body></html>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Orders | Offers Online</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Arial,sans-serif}
+header{background:#173b68;color:white;padding:16px 20px;font-weight:700}
+main{max-width:920px;margin:24px auto;padding:0 14px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;margin:8px 0}.muted{color:#64748b;font-size:13px}
+button,a.btn{border:0;border-radius:8px;padding:10px 14px;background:#2563eb;color:white;text-decoration:none;cursor:pointer}
+.panel{background:white;border:1px solid #e2e8f0;border-radius:13px;padding:16px;margin:14px 0;box-shadow:0 4px 15px #1e293b08}
+.order{border:1px solid #e2e8f0;border-radius:11px;padding:15px;margin:12px 0}
+.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status{font-weight:700;text-transform:capitalize;padding:5px 9px;border-radius:20px;background:#eaf1ff;color:#1d4ed8;font-size:12px}
+.status.completed{background:#e8f7ee;color:#166534}.status.cancelled{background:#feecec;color:#b42318}
+.status.processing{background:#fff5df;color:#9a6700}
+.history{border-left:2px solid #dbeafe;margin:14px 0 0 6px;padding-left:14px}
+.files{margin:12px 0 4px;padding:12px;background:#f8fafc;border:1px solid #e5edf7;border-radius:10px}
+.file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #e8edf4}
+.file-row:last-child{border-bottom:0}.file-title{font-size:13px;font-weight:700;color:#334155;overflow-wrap:anywhere}
+.file-meta{font-size:11px;color:#64748b;margin-top:3px}.file-actions{display:flex;gap:7px}
+.file-actions button{font-size:11px;padding:7px 10px}.file-actions .download{background:#e8f7ee;color:#166534}
+.file-actions .preview{background:#e0edff;color:#1d4ed8}
+.event{position:relative;padding:0 0 13px}.event:before{content:"";position:absolute;left:-20px;top:4px;width:9px;height:9px;border-radius:50%;background:#3b82f6}
+.event b{font-size:13px;text-transform:capitalize}.event small{display:block;color:#64748b;margin-top:3px}
+.empty{text-align:center;padding:26px;color:#64748b}.error{color:#b42318}
+</style></head>
+<body>
+<header>OFFERS ONLINE · MY ORDERS</header>
+<main>
+<div class="head"><div><div class="muted">OFFERS ONLINE & COMPUTER TRAINING CENTRE</div><h1>আমার অর্ডার ও Status History</h1><div id="userState" class="muted">অ্যাকাউন্ট যাচাই হচ্ছে...</div></div><div><a class="btn" href="index.html">Home</a> <button id="logout">Logout</button></div></div>
+<section class="panel"><div id="message" class="muted">অর্ডার লোড হচ্ছে...</div><div id="orders"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="my-orders.js?v=3"></script>
+</body></html>
