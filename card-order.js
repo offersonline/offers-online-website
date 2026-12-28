@@ -36,7 +36,7 @@ async function init(){
   db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
   const {data,error}=await db.auth.getUser();
   if(error||!data.user){location.href="auth.html?next=%2Fcard-order.html";return;}
-  user=data.user;$("customer").value=user.user_metadata?.full_name||"";msg("Login সফল। Front document আপলোড করে অর্ডার দিন।");buttonState();
+  user=data.user;msg("Login সফল। ফাইল বেছে নিয়ে Continue করুন।");buttonState();
 }
 $("search").addEventListener("input",()=>render($("search").value));
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{side=t.dataset.side;draw();}));
@@ -57,40 +57,33 @@ async function upload(file,type,orderId,index){
 }
 $("orderBtn").addEventListener("click",async()=>{
   const btn=$("orderBtn"),paths=[];btn.disabled=true;
+  let createdOrderId=null;
   try{
     if(!db||!user)throw Error("Login session পাওয়া যায়নি। আবার Login করুন।");
     if(!selected)throw Error("আগে একটি PVC Card বেছে নিন।");
     if(!frontFile)throw Error("Front / Main Document আপলোড করা বাধ্যতামূলক।");
     checkFile(frontFile,"Front file");checkFile(backFile,"Back file");checkFile(extraPdf,"Additional PDF");
     if(extraPdf&&extraPdf.type!=="application/pdf")throw Error("Additional document হিসেবে শুধু PDF দিন।");
-    const name=$("customer").value.trim(),phone=$("phone").value.trim();
-    if(!name||!phone)throw Error("আপনার নাম ও মোবাইল নম্বর দিন।");
-    if(!/^[0-9+\\-\\s]{10,15}$/.test(phone))throw Error("সঠিক মোবাইল নম্বর দিন।");
-    const address={delivery_address:$("deliveryAddress").value.trim(),village:$("village").value.trim(),post_office:$("postOffice").value.trim(),police_station:$("policeStation").value.trim(),district:$("district").value.trim(),state:$("state").value.trim(),pincode:$("pincode").value.trim()};
-    if(Object.values(address).some(v=>!v))throw Error("সম্পূর্ণ Delivery Address দিন।");
-    if(!/^[0-9]{6}$/.test(address.pincode))throw Error("সঠিক ৬ সংখ্যার PIN Code দিন।");
     const q=qty(),rate=unitRate(q),delivery=55,amount=q*rate+delivery;
-    msg("অর্ডার তৈরি হচ্ছে…");
+    msg("অর্ডার ও ফাইল তৈরি হচ্ছে…");
     const {data:services,error:se}=await db.from("services").select("id,name").eq("is_active",true);
     if(se)throw se;
     const service=(services||[]).find(s=>/pvc/i.test(s.name));
     if(!service)throw Error("services টেবিলে active PVC Card service পাওয়া যায়নি।");
     const details={card_type:selected,rate_per_card:rate,delivery_charge:delivery,source:"PVC Card Portal",uploaded_files:{front:frontFile.name,back:backFile?.name||null,additional_pdf:extraPdf?.name||null}};
-    const {data:order,error:oe}=await db.from("orders").insert({customer_id:user.id,service_id:service.id,customer_name:name,phone,quantity:q,amount,details,status:"pending",payment_status:"pending_payment",...address}).select("id,order_number").single();
+    const {data:order,error:oe}=await db.from("orders").insert({customer_id:user.id,service_id:service.id,customer_name:user.user_metadata?.full_name||"Customer",phone:user.user_metadata?.phone||"Pending",quantity:q,amount,details,status:"pending",payment_status:"pending_payment"}).select("id,order_number").single();
     if(oe)throw oe;
+    createdOrderId=order.id;
     const rows=[await upload(frontFile,"front",order.id,0)];paths.push(rows[0].storage_path);
     if(backFile){const r=await upload(backFile,"back",order.id,1);rows.push(r);paths.push(r.storage_path);}
     if(extraPdf){const r=await upload(extraPdf,"pdf",order.id,2);rows.push(r);paths.push(r.storage_path);}
     const {error:fe}=await db.from("order_files").insert(rows);
     if(fe)throw fe;
-    const upi=`upi://pay?pa=8900443165@okbizicici&pn=Offers%20Online&am=${amount}&cu=INR&tn=${encodeURIComponent("PVC Order "+order.order_number)}`;
-    $("summary").hidden=false;
-    $("summary").innerHTML=`<b>অর্ডার তৈরি হয়েছে — পেমেন্ট বাকি</b><br>Order ID: ${order.order_number}<br>Card: ${selected} · Quantity: ${q}<br>Total: ₹${amount}<br>Payment Status: Pending Payment<br><div id="upiQr" style="margin:12px auto;background:white;padding:10px;width:148px"></div><a class="pay-now-link" href="${upi}">PAY NOW WITH UPI →</a><br><small>পেমেন্ট ব্যর্থ হলে My Orders থেকে আবার Pay Now করতে পারবেন। পেমেন্টের পর Transaction ID ও Screenshot জমা দিন।</small>`;
-    if(window.QRCode)new QRCode($("upiQr"),{text:upi,width:128,height:128});
-    msg("অর্ডার তৈরি হয়েছে। UPI পেমেন্ট সম্পূর্ণ না হওয়া পর্যন্ত অর্ডার Pending Payment থাকবে।");btn.textContent="ORDER CREATED";btn.disabled=true;
+    location.href=`address.html?order=${encodeURIComponent(order.id)}`;
   }catch(err){
     if(paths.length&&db)await db.storage.from("order-files").remove(paths);
-    msg(err.message||"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।",true);
+    if(createdOrderId&&db)await db.from("orders").delete().eq("id",createdOrderId).eq("customer_id",user.id);
+    msg(err.message||"অর্ডার তৈরি হয়নি। আবার চেষ্টা করুন।",true);
     buttonState();
   }
 });

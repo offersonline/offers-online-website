@@ -3,8 +3,8 @@
 <body>
 <header class="top"><a class="brand" href="index.html">OFFERS ONLINE <small>& Computer Training Centre</small></a><a href="index.html">← Back to Home</a><a href="my-orders.html">My Orders</a></header>
 <main class="wrap">
-<section class="heading"><div class="eyebrow">PVC CARD ORDER PORTAL</div><h1>Place Your PVC Card Order</h1><p>কার্ড বেছে নিন, প্রয়োজনীয় ফাইল আপলোড করুন এবং অর্ডার জমা দিন।</p></section>
-<nav class="steps"><span class="active"><b>1</b><strong>Choose Card</strong><small>কার্ড বাছুন</small></span><span class="active"><b>2</b><strong>Upload Files</strong><small>ফাইল আপলোড</small></span><span><b>3</b><strong>Review</strong><small>অর্ডার যাচাই</small></span><span><b>4</b><strong>Submit</strong><small>অর্ডার জমা</small></span></nav>
+<section class="heading"><div class="eyebrow">PVC CARD ORDER PORTAL</div><h1>Place Your PVC Card Order</h1><p>প্রথমে কার্ড ও প্রয়োজনীয় ফাইল বেছে নিন। এরপর আলাদা পেজে ঠিকানা ও পেমেন্ট সম্পন্ন করুন।</p></section>
+<nav class="steps"><span class="active"><b>1</b><strong>Choose Card</strong><small>কার্ড বাছুন</small></span><span class="active"><b>2</b><strong>Upload Files</strong><small>ফাইল আপলোড</small></span><span><b>3</b><strong>Address</strong><small>ঠিকানা দিন</small></span><span><b>4</b><strong>Payment</strong><small>পেমেন্ট করুন</small></span></nav>
 <section class="pricebox"><div class="pricehead"><div><h2>Price per card / প্রতি কার্ডের দাম</h2><p>বর্তমান ডেমো মূল্য—লাইভ করার আগে প্রকৃত মূল্য বসাতে হবে।</p></div><span class="demo">ডেমো মূল্য</span></div><div class="prices"><div><b>1 Card</b><strong>₹70</strong></div><div><b>2–3 Cards</b><strong>₹65</strong></div><div><b>4–6 Cards</b><strong>₹60</strong></div><div><b>7–10 Cards</b><strong>₹55</strong></div><div><b>11–20 Cards</b><strong>₹50</strong></div><div><b>21+ Cards</b><strong>₹45</strong></div></div><div class="delivery"><b>Delivery charge</b><span>ডেমো Delivery charge: ₹55</span></div></section>
 <section class="workspace">
 <div class="panel"><div class="paneltitle"><h2>Card Preview</h2><span id="selectedLabel">Please select a card</span></div><div class="tabs"><button type="button" class="tab active" data-side="front">Front</button><button type="button" class="tab" data-side="back">Back</button></div><div class="cardmock" id="cardMock"><div class="mocklogo">OFFERS ONLINE</div><div class="mockcenter">PVC CARD<small>Front Side Preview</small></div><div class="mockfoot">Select a card from the list</div></div><p class="hint">এটি নমুনা প্রিভিউ। আপনার আপলোড করা ফাইলই প্রিন্টের জন্য ব্যবহৃত হবে।</p></div>
@@ -16,18 +16,8 @@
 <div class="upload-card"><h3>Back Side <em class="optional-text">Optional</em></h3><p>কার্ডের পিছনের দিক থাকলে আপলোড করুন।</p><label class="dropzone" for="backFile"><span>↑</span><b>Choose Back File</b><small>JPG, PNG অথবা PDF</small><input id="backFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></label><div id="backInfo" class="file-info">কোনো ফাইল নির্বাচন করা হয়নি</div><div id="backPreview" class="file-preview"></div></div>
 </div>
 <div class="pdf-row"><div><h3>Additional PDF <em class="optional-text">Optional</em></h3><p>অতিরিক্ত PDF বা supporting document থাকলে দিন।</p></div><label class="pdf-picker" for="extraPdf">Choose PDF<input id="extraPdf" type="file" accept=".pdf,application/pdf"></label><div id="pdfInfo" class="file-info">কোনো PDF নির্বাচন করা হয়নি</div></div>
-<div class="orderrow"><label>কতটি কার্ড?<div class="quantity"><button type="button" id="qtyMinus">−</button><input id="qty" type="number" min="1" max="100" value="1"><button type="button" id="qtyPlus">+</button></div></label><label>আপনার নাম<input id="customer" autocomplete="name" placeholder="আপনার নাম" required></label><label>মোবাইল নম্বর<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 digit mobile" required></label></div>
-<div class="address-box"><h3>Delivery Address / ডেলিভারি ঠিকানা</h3><div class="address-grid">
-<label>বাড়ি / রাস্তার ঠিকানা<input id="deliveryAddress" autocomplete="street-address" placeholder="বাড়ি নম্বর, রাস্তা, পাড়া" required></label>
-<label>গ্রাম / এলাকা<input id="village" placeholder="গ্রাম / এলাকা" required></label>
-<label>পোস্ট অফিস<input id="postOffice" placeholder="Post Office" required></label>
-<label>থানা<input id="policeStation" placeholder="Police Station" required></label>
-<label>জেলা<input id="district" value="Hooghly" required></label>
-<label>রাজ্য<input id="state" value="West Bengal" required></label>
-<label>PIN Code<input id="pincode" inputmode="numeric" maxlength="6" placeholder="6 digit PIN" required></label>
-</div></div>
-<div class="payment-note"><b>Mandatory UPI Payment</b><p>অর্ডার জমা দেওয়ার পর UPI পেমেন্ট খুলবে। পেমেন্ট ব্যর্থ হলে My Orders থেকে আবার Pay Now করতে পারবেন।</p><strong>UPI ID: 8900443165@okbizicici</strong></div>
+<div class="orderrow"><label>কতটি কার্ড?<div class="quantity"><button type="button" id="qtyMinus">−</button><input id="qty" type="number" min="1" max="100" value="1"><button type="button" id="qtyPlus">+</button></div></label></div>
 <div class="total-box"><div><span>প্রতি কার্ড</span><b id="unitPrice">₹70</b></div><div><span>Delivery</span><b>₹55</b></div><div class="grand-total"><span>Estimated Total</span><strong id="totalPrice">₹125</strong></div></div>
-<button id="orderBtn" class="primary" disabled>SUBMIT PVC ORDER →</button><div id="summary" class="summary" hidden></div><p id="orderMessage" class="disclaimer" role="status" aria-live="polite">অর্ডার জমা দিতে Customer Login আবশ্যক।</p></section>
+<button id="orderBtn" class="primary" disabled>CONTINUE TO ADDRESS →</button><div id="summary" class="summary" hidden></div><p id="orderMessage" class="disclaimer" role="status" aria-live="polite">অর্ডার জমা দিতে Customer Login আবশ্যক।</p></section>
 </main><footer>© Offers Online & Computer Training Centre · Gurap Majher Para, Hooghly</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="card-order.js?v=4"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="card-order.js?v=4"></script></body></html>
