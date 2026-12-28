@@ -32,3 +32,5 @@ INSTALL
 
 PRICING
 Current demo PVC rates and ₹55 delivery charge remain in card-order.js. Confirm before going live.
+
+REPAIR NOTE: This package preserves the latest status-coloured My Orders page (including hidden filenames, Preview/Download, status history and courier details). Upload order-drafts.js alongside card-order.html, address.html and payment.html into the same GitHub Pages root folder. All three pages load it with cache-busting versions.

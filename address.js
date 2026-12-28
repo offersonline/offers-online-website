@@ -5,7 +5,7 @@ if(!draftId){location.href="card-order.html";return;}
 const db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
 const {data:{user},error:ae}=await db.auth.getUser();if(ae||!user){location.href="auth.html?next="+encodeURIComponent("address.html?draft="+draftId);return;}
 let draft;try{draft=await OrderDrafts.get(draftId);}catch(e){say("Browser draft পড়া যায়নি: "+e.message);return;}
-if(!draft||draft.userId!==user.id){say("Order draft পাওয়া যায়নি। আবার PVC Order শুরু করুন।");return;}
+if(!draft||draft.userId!==user.id){say("এই Browser-এ অস্থায়ী Order Draft পাওয়া যায়নি। card-order.html এবং order-drafts.js একই Website Root-এ আপলোড হয়েছে কি না দেখুন; তারপর Ctrl+F5 দিয়ে আবার চেষ্টা করুন।");$("continue").disabled=true;return;}
 let addresses=[];
 const {data:rows,error}=await db.from("customer_addresses").select("id,address_title,recipient_name,phone,street_address,village,post_office,police_station,district,state,pincode,is_default").eq("user_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false});
 if(error){say("Address Book লোড হয়নি: "+error.message);return;}addresses=rows||[];
