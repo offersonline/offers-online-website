@@ -32,30 +32,48 @@
  async function downloadLatestBackup(){
    const button=$('downloadLatestBackup');
    button.disabled=true;
-   button.textContent='Backup খোঁজা হচ্ছে...';
-   $('message').textContent='সর্বশেষ সফল GitHub Backup খোঁজা হচ্ছে...';
    try{
      const {data:{session},error:sessionError}=await db.auth.getSession();
      if(sessionError||!session?.access_token) throw new Error('Admin session পাওয়া যায়নি। আবার Login করুন।');
-     const response=await fetch(`${window.SUPABASE_URL}/functions/v1/admin-latest-backup`,{
-       method:'POST',
-       headers:{
-         'Content-Type':'application/json',
-         'Authorization':`Bearer ${session.access_token}`,
-         'apikey':window.SUPABASE_PUBLISHABLE_KEY
-       },
-       body:JSON.stringify({})
-     });
-     const result=await response.json().catch(()=>({}));
-     if(!response.ok) throw new Error(result.error||`Backup download request failed (${response.status})`);
-     if(!result.download_url) throw new Error('GitHub থেকে Download URL পাওয়া যায়নি।');
-     $('message').textContent='সর্বশেষ Backup পাওয়া গেছে। Download শুরু হচ্ছে...';
-     window.location.href=result.download_url;
+     const callBackup=async(payload)=>{
+       const response=await fetch(`${window.SUPABASE_URL}/functions/v1/admin-latest-backup`,{
+         method:'POST',
+         headers:{
+           'Content-Type':'application/json',
+           'Authorization':`Bearer ${session.access_token}`,
+           'apikey':window.SUPABASE_PUBLISHABLE_KEY
+         },
+         body:JSON.stringify(payload)
+       });
+       const result=await response.json().catch(()=>({}));
+       if(!response.ok) throw new Error(result.error||`Backup request failed (${response.status})`);
+       return result;
+     };
+
+     button.textContent='নতুন Backup শুরু হচ্ছে...';
+     $('message').textContent='GitHub Actions-এ নতুন Backup চালু করা হচ্ছে...';
+     const started=await callBackup({action:'start'});
+     if(!started.success||!started.started_at) throw new Error(started.error||'Backup শুরু করা যায়নি।');
+
+     const startedAt=started.started_at;
+     for(let attempt=0;attempt<720;attempt++){
+       await new Promise(resolve=>setTimeout(resolve,5000));
+       button.textContent='Backup তৈরি হচ্ছে...';
+       $('message').textContent='নতুন Backup চলছে। অনুগ্রহ করে অপেক্ষা করুন... ('+Math.floor((attempt+1)*5/60)+' মিনিট)';
+       const status=await callBackup({action:'status',started_at:startedAt});
+       if(status.status==='success'&&status.download_url){
+         $('message').textContent='নতুন Backup সফল হয়েছে। ZIP Download শুরু হচ্ছে...';
+         window.location.href=status.download_url;
+         return;
+       }
+       if(status.status==='failed') throw new Error(status.error||'Backup ব্যর্থ হয়েছে।');
+     }
+     throw new Error('Backup শেষ হতে 60 মিনিটের বেশি সময় লাগছে। GitHub Actions-এ Run Status পরীক্ষা করুন।');
    }catch(error){
-     $('message').textContent='Backup Download হয়নি: '+(error?.message||String(error));
+     $('message').textContent='Backup হয়নি: '+(error?.message||String(error));
    }finally{
      button.disabled=false;
-     button.textContent='⬇ Download Latest Backup';
+     button.textContent='⬇ Backup Now & Download';
    }
  }
 
