@@ -9,6 +9,8 @@ function renderFiles(){fileList.innerHTML='';selected.forEach(f=>{const d=docume
 clearBtn.onclick=()=>{selected=[];input.value='';renderFiles();};
 async function detectType(text,pdf){
  const t=text.toLowerCase();
+ if(/permanent account number|income tax department|e-pan|pan application/.test(t))return'pan';
+ if(/unique identification authority of india|aadhaar|aadhar|enrolment no/.test(t))return'aadhaar';
  if(/ayushman bharat health account|@abdm/.test(t))return'abha';
  if(/election commission of india|e-?electors photo identity|epic no/.test(t))return'voter';
  if(/ayushman card|pradhan mantri jan aarogya|pm-jay|abpm-jay|mmsby/.test(t))return'ayushman';
@@ -20,12 +22,14 @@ async function detectType(text,pdf){
  if(pdf.numPages===1 && ratio<1.1)return'voter';
  return'unknown';
 }
-async function renderPage(pdf,n){const page=await pdf.getPage(n),viewport=page.getViewport({scale:2.5}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport}).promise;return canvas;}
+async function openPdfWithPassword(file){const data=await file.arrayBuffer();const guessed=file.name.replace(/\\.pdf$/i,'');let password=guessed;while(true){try{return await pdfjsLib.getDocument({data:data.slice(0),password}).promise;}catch(e){if(e.name!=='PasswordException')throw e;const needs=e.code===pdfjsLib.PasswordResponses.INCORRECT_PASSWORD;password=window.prompt(needs?'ভুল Password। আবার PDF Password দিন:':'এই PDF-টি Password Protected। ফাইলের নামের Password কাজ করেনি। PDF Password দিন:', '') ;if(password===null)throw new Error('Password দেওয়া বাতিল করা হয়েছে।');}}}\nasync function renderPage(pdf,n){const page=await pdf.getPage(n),viewport=page.getViewport({scale:2.5}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport}).promise;return canvas;}
 function cropCanvas(source,rect){const c=document.createElement('canvas');c.width=Math.round(source.width*rect.xw);c.height=Math.round(source.height*rect.yh);c.getContext('2d').drawImage(source,Math.round(source.width*rect.x),Math.round(source.height*rect.y),c.width,c.height,0,0,c.width,c.height);return c;}
 function pngBytes(canvas){return new Promise((resolve,reject)=>canvas.toBlob(async b=>{if(!b)return reject(new Error('Image conversion failed'));resolve(new Uint8Array(await b.arrayBuffer()));},'image/png'));}
-function pageText(pdf,n){const p=await pdf.getPage(n),c=await p.getTextContent();return c.items.map(x=>x.str).join(' ');}
-async function processOne(file){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let texts=[];for(let n=1;n<=Math.min(pdf.numPages,3);n++)texts.push(await pageText(pdf,n));const type=await detectType(texts.join(' '),pdf);if(type==='unknown')throw new Error('PDF-এর ধরন বোঝা যায়নি (ABHA/Ayushman/Voter/Ration text পাওয়া যায়নি)।');let front,back;
- if(type==='abha'){if(pdf.numPages<1)throw new Error('ABHA PDF-এর পৃষ্ঠা পাওয়া যায়নি।');const c=await renderPage(pdf,1);/* Original ABHA source is a single portrait page with the complete Front in the upper half and complete Back in the lower half. Keep the two full-width panels separate; do not crop only the header/QR area. */front=cropCanvas(c,{x:.02,y:.015,xw:.96,yh:.478});back=cropCanvas(c,{x:.02,y:.507,xw:.96,yh:.478});}
+async function pageText(pdf,n){const p=await pdf.getPage(n),c=await p.getTextContent();return c.items.map(x=>x.str).join(' ');}
+async function processOne(file){const pdf=await openPdfWithPassword(file);let texts=[];for(let n=1;n<=Math.min(pdf.numPages,3);n++)texts.push(await pageText(pdf,n));const type=await detectType(texts.join(' '),pdf);if(type==='unknown')throw new Error('PDF-এর ধরন বোঝা যায়নি (PAN/Aadhaar/ABHA/Ayushman/Voter/Ration text পাওয়া যায়নি)।');let front,back;
+ if(type==='pan'){const c=await renderPage(pdf,1);front=cropCanvas(c,{x:.105,y:.765,xw:.395,yh:.185});back=cropCanvas(c,{x:.505,y:.765,xw:.395,yh:.185});}
+ else if(type==='aadhaar'){const c=await renderPage(pdf,1);front=cropCanvas(c,{x:.075,y:.675,xw:.415,yh:.205});back=cropCanvas(c,{x:.505,y:.675,xw:.415,yh:.205});}
+ else if(type==='abha'){if(pdf.numPages<1)throw new Error('ABHA PDF-এর পৃষ্ঠা পাওয়া যায়নি।');const c=await renderPage(pdf,1);/* Original ABHA source is a single portrait page with the complete Front in the upper half and complete Back in the lower half. Keep the two full-width panels separate; do not crop only the header/QR area. */front=cropCanvas(c,{x:.02,y:.015,xw:.96,yh:.478});back=cropCanvas(c,{x:.02,y:.507,xw:.96,yh:.478});}
  else if(type==='voter'){const c=await renderPage(pdf,1);front=cropCanvas(c,{x:.052,y:.112,xw:.416,yh:.188});back=cropCanvas(c,{x:.548,y:.112,xw:.416,yh:.188});}
  else if(type==='ayushman'){if(pdf.numPages<2)throw new Error('Ayushman PDF-তে Back পৃষ্ঠা পাওয়া যায়নি।');front=await renderPage(pdf,1);back=await renderPage(pdf,2);}
  else{if(pdf.numPages<2)throw new Error('Ration PDF-তে সদস্য তালিকার Back পৃষ্ঠা পাওয়া যায়নি।');front=await renderPage(pdf,1);back=await renderPage(pdf,2);}
