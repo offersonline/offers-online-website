@@ -6,42 +6,9 @@
  }
  const db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
  let allOrders=[];
- // Backup & Restore popup: bind safely so a missing dialog never breaks Admin Panel.
- const backupMenu=$('backupMenu');
  const backupDialog=$('backupDialog');
- const closeBackupDialog=$('closeBackupDialog');
-
- if(backupMenu && backupDialog){
-   backupMenu.addEventListener('click',(event)=>{
-     event.preventDefault();
-     if(typeof backupDialog.showModal==='function'){
-       if(!backupDialog.open) backupDialog.showModal();
-     }else{
-       backupDialog.setAttribute('open','');
-     }
-   });
- }else{
-   console.warn('Backup & Restore UI missing: check admin.html IDs backupMenu and backupDialog.');
- }
-
- if(closeBackupDialog && backupDialog){
-   closeBackupDialog.addEventListener('click',(event)=>{
-     event.preventDefault();
-     if(typeof backupDialog.close==='function'){
-       if(backupDialog.open) backupDialog.close();
-     }else{
-       backupDialog.removeAttribute('open');
-     }
-   });
- }
-
- if(backupDialog){
-   backupDialog.addEventListener('click',(event)=>{
-     if(event.target===backupDialog && typeof backupDialog.close==='function'){
-       backupDialog.close();
-     }
-   });
- }
+ $('backupMenu').addEventListener('click',()=>backupDialog.showModal());
+ $('closeBackupDialog').addEventListener('click',()=>backupDialog.close());
  $('logout').onclick=async()=>{await db.auth.signOut();location.href='auth.html';};
  $('refresh').onclick=loadOrders;
  $('search').addEventListener('input',render);
@@ -56,7 +23,41 @@
    return;
  }
  $('state').textContent='Admin হিসেবে লগইন: '+user.email;
+ const downloadBackupButton=$('downloadLatestBackup');
+ if(downloadBackupButton){
+   downloadBackupButton.addEventListener('click',downloadLatestBackup);
+ }
  await loadOrders();
+
+ async function downloadLatestBackup(){
+   const button=$('downloadLatestBackup');
+   button.disabled=true;
+   button.textContent='Backup খোঁজা হচ্ছে...';
+   $('message').textContent='সর্বশেষ সফল GitHub Backup খোঁজা হচ্ছে...';
+   try{
+     const {data:{session},error:sessionError}=await db.auth.getSession();
+     if(sessionError||!session?.access_token) throw new Error('Admin session পাওয়া যায়নি। আবার Login করুন।');
+     const response=await fetch(`${window.SUPABASE_URL}/functions/v1/admin-latest-backup`,{
+       method:'POST',
+       headers:{
+         'Content-Type':'application/json',
+         'Authorization':`Bearer ${session.access_token}`,
+         'apikey':window.SUPABASE_PUBLISHABLE_KEY
+       },
+       body:JSON.stringify({})
+     });
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok) throw new Error(result.error||`Backup download request failed (${response.status})`);
+     if(!result.download_url) throw new Error('GitHub থেকে Download URL পাওয়া যায়নি।');
+     $('message').textContent='সর্বশেষ Backup পাওয়া গেছে। Download শুরু হচ্ছে...';
+     window.location.href=result.download_url;
+   }catch(error){
+     $('message').textContent='Backup Download হয়নি: '+(error?.message||String(error));
+   }finally{
+     button.disabled=false;
+     button.textContent='⬇ Download Latest Backup';
+   }
+ }
 
  async function loadOrders(){
    $('message').textContent='অর্ডার লোড হচ্ছে...';

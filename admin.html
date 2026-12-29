@@ -47,13 +47,13 @@
     <dialog id="backupDialog" class="backup-dialog" aria-labelledby="backupTitle">
       <div class="backup-dialog-inner">
         <h2 id="backupTitle">Backup &amp; Restore</h2>
-        <p class="muted">Website, Database এবং Customer Files-এর Backup ও Restore এখান থেকে পরিচালনা করা হবে।</p>
+        <p class="muted">GitHub Actions-এর সর্বশেষ Backup ZIP এখান থেকে ডাউনলোড করুন। Database ও Customer Files backup পরের ধাপে যুক্ত হবে।</p>
         <div class="backup-action-list">
-          <button type="button" disabled>⬇ Download Full Backup — সেটআপ বাকি</button>
+          <button id="downloadLatestBackup" type="button">⬇ Download Latest Backup</button>
           <button type="button" disabled>↥ Restore Full Backup — সেটআপ বাকি</button>
           <button type="button" disabled>◷ Backup History — সেটআপ বাকি</button>
         </div>
-        <p class="backup-help">নিরাপত্তার জন্য Server-side Backup Service সম্পূর্ণভাবে যুক্ত ও পরীক্ষা না হওয়া পর্যন্ত এই অপশনগুলো নিষ্ক্রিয় থাকবে। এখানে কোনো Secret Key রাখা হবে না।</p>
+        <p class="backup-help">Download-এর জন্য Admin permission Server-side যাচাই করা হবে। GitHub Secret Key এই Website-এ রাখা হয় না। Restore ও Backup History পরের ধাপে যুক্ত হবে।</p>
         <div style="text-align:right;margin-top:14px"><button id="closeBackupDialog" class="backup-dialog-close" type="button">Close</button></div>
       </div>
     </dialog>
@@ -84,6 +84,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="admin.js?v=3"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>
