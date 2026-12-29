@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart PVC PDF Maker | Offers Online</title>
+<link rel="stylesheet" href="smart-pvc-maker.css">
+</head>
+<body>
+<header class="top"><a href="index.html">← Offers Online</a><strong>SMART PVC PDF MAKER</strong><span>86 × 54 mm · A4 Print</span></header>
+<main>
+<section class="intro"><div class="eyebrow">AUTOMATIC CARD CROP & PRINT LAYOUT</div><h1>Smart PVC PDF Maker</h1><p>Ayushman, Voter ID ও Ration Card PDF একসঙ্গে আপলোড করুন। ফাইলের ধরন নিজে থেকে শনাক্ত করে Front ও Back আলাদা A4 PDF তৈরি হবে।</p></section>
+<section class="panel">
+<label class="drop" id="dropZone"><input id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple><span class="upload">＋</span><b>PDF ফাইল বেছে নিন</b><small>একসঙ্গে একাধিক mixed PDF নির্বাচন করুন</small><em>শুধু PDF · ফাইল আপনার ব্রাউজারেই প্রসেস হবে</em></label>
+<div class="actions"><button id="processBtn" disabled>Auto Detect & Create PDF</button><button id="clearBtn" class="secondary" disabled>Clear</button></div>
+<div id="status" class="status" aria-live="polite">প্রথমে PDF ফাইল নির্বাচন করুন।</div>
+<div id="fileList" class="file-list"></div>
+</section>
+<section class="results" id="results" hidden>
+<h2>আপনার Print Files তৈরি</h2>
+<p>প্রতিটি PDF থেকে একটি করে Front ও Back card নেওয়া হয়েছে। A4 পেজে দুই কলামে ওপর থেকে সাজানো হয়েছে; বাকি জায়গা ফাঁকা থাকবে।</p>
+<div class="downloads">
+<article><div class="sheet">FRONT</div><h3>Front A4 PDF</h3><small id="frontCount">0 cards</small><a id="frontDownload" download="PVC-Front-A4.pdf">Download Front PDF ↓</a></article>
+<article><div class="sheet back">BACK</div><h3>Back A4 PDF</h3><small id="backCount">0 cards</small><a id="backDownload" download="PVC-Back-A4.pdf">Download Back PDF ↓</a></article>
+</div>
+</section>
+<section class="note"><b>নোট:</b> Auto Detect PDF-এর লেখা ও পৃষ্ঠার বিন্যাস দেখে কাজ করে। কোনো ফাইল শনাক্ত না হলে সেটি বাদ দিয়ে কারণ দেখাবে—ভুলভাবে crop করে দেবে না। প্রথমে ২–৩টি ফাইল দিয়ে পরীক্ষা করুন।</section>
+</main>
+<footer>© Offers Online & Computer Training Centre</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="smart-pvc-maker.js?v=1"></script>
+</body></html>
