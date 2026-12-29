@@ -9,7 +9,7 @@ function renderFiles(){fileList.innerHTML='';selected.forEach(f=>{const d=docume
 clearBtn.onclick=()=>{selected=[];input.value='';renderFiles();};
 async function detectType(text,pdf){
  const t=text.toLowerCase();
- if(/ayushman bharat health account|abha[\\s/-]*number|abha[\\s/-]*address|@abdm|abha mobile app/.test(t))return'abha';
+ if(/ayushman bharat health account|@abdm/.test(t))return'abha';
  if(/election commission of india|e-?electors photo identity|epic no/.test(t))return'voter';
  if(/ayushman card|pradhan mantri jan aarogya|pm-jay|abpm-jay|mmsby/.test(t))return'ayushman';
  if(/ration card|fare price shop|scheme name/.test(t))return'ration';
