@@ -2,9 +2,11 @@
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const input=document.getElementById('pdfFiles'),processBtn=document.getElementById('processBtn'),clearBtn=document.getElementById('clearBtn'),statusBox=document.getElementById('status'),fileList=document.getElementById('fileList'),results=document.getElementById('results');
 let selected=[],frontUrl=null,backUrl=null;
-input.addEventListener('change',()=>{selected=[...input.files].filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));renderFiles();});
+function isPdfFile(f){return f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf');}
+function addSelectedFiles(files){const incoming=[...files].filter(isPdfFile);for(const f of incoming){const exists=selected.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified);if(!exists)selected.push(f);}renderFiles();}
+input.addEventListener('change',()=>{addSelectedFiles(input.files);input.value='';});
 document.getElementById('dropZone').addEventListener('dragover',e=>{e.preventDefault();});
-document.getElementById('dropZone').addEventListener('drop',e=>{e.preventDefault();selected=[...e.dataTransfer.files].filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));renderFiles();});
+document.getElementById('dropZone').addEventListener('drop',e=>{e.preventDefault();addSelectedFiles(e.dataTransfer.files);});
 function renderFiles(){fileList.innerHTML='';selected.forEach(f=>{const d=document.createElement('div');d.className='file';d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=f.name;d.querySelector('small').textContent=(f.size/1024/1024).toFixed(2)+' MB';fileList.append(d);});processBtn.disabled=!selected.length;clearBtn.disabled=!selected.length;statusBox.textContent=selected.length?selected.length+'টি PDF নির্বাচন করা হয়েছে।':'প্রথমে PDF ফাইল নির্বাচন করুন।';results.hidden=true;}
 clearBtn.onclick=()=>{selected=[];input.value='';renderFiles();};
 async function detectType(text,pdf){
