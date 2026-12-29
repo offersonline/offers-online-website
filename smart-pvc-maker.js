@@ -23,6 +23,7 @@ async function detectType(text,pdf){
  return'unknown';
 }
 async function openPdfWithPassword(file){const data=await file.arrayBuffer();const ext=file.name.toLowerCase().lastIndexOf('.pdf');let password=ext>0?file.name.slice(0,ext):'';while(true){try{return await pdfjsLib.getDocument({data:data.slice(0),password:password||undefined}).promise;}catch(e){if(e.name!=='PasswordException')throw e;const entered=window.prompt('এই PDF-টির Password দিন:');if(entered===null)throw new Error('Password দেওয়া বাতিল করা হয়েছে।');password=entered;}}}
+async function renderPage(pdf,n){const page=await pdf.getPage(n);const viewport=page.getViewport({scale:2.5});const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport}).promise;return canvas;}
 function cropCanvas(source,rect){const c=document.createElement('canvas');c.width=Math.round(source.width*rect.xw);c.height=Math.round(source.height*rect.yh);c.getContext('2d').drawImage(source,Math.round(source.width*rect.x),Math.round(source.height*rect.y),c.width,c.height,0,0,c.width,c.height);return c;}
 function pngBytes(canvas){return new Promise((resolve,reject)=>canvas.toBlob(async b=>{if(!b)return reject(new Error('Image conversion failed'));resolve(new Uint8Array(await b.arrayBuffer()));},'image/png'));}
 async function pageText(pdf,n){const p=await pdf.getPage(n),c=await p.getTextContent();return c.items.map(x=>x.str).join(' ');}
