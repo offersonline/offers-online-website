@@ -27,6 +27,10 @@
  if(downloadBackupButton){
    downloadBackupButton.addEventListener('click',downloadLatestBackup);
  }
+ const backupHistoryButton=$('backupHistory');
+ if(backupHistoryButton){
+   backupHistoryButton.addEventListener('click',loadBackupHistory);
+ }
  await loadOrders();
 
  async function downloadLatestBackup(){
@@ -74,6 +78,50 @@
    }finally{
      button.disabled=false;
      button.textContent='⬇ Backup Now & Download';
+   }
+ }
+
+ async function loadBackupHistory(){
+   const button=$('backupHistory');
+   const panel=$('backupHistoryResults');
+   button.disabled=true;
+   button.textContent='History লোড হচ্ছে...';
+   panel.textContent='GitHub থেকে Backup History আনা হচ্ছে...';
+   try{
+     const {data:{session},error:sessionError}=await db.auth.getSession();
+     if(sessionError||!session?.access_token) throw new Error('Admin session পাওয়া যায়নি। আবার Login করুন।');
+     const response=await fetch(`${window.SUPABASE_URL}/functions/v1/admin-latest-backup`,{
+       method:'POST',
+       headers:{
+         'Content-Type':'application/json',
+         'Authorization':`Bearer ${session.access_token}`,
+         'apikey':window.SUPABASE_PUBLISHABLE_KEY
+       },
+       body:JSON.stringify({action:'history'})
+     });
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok) throw new Error(result.error||`History request failed (${response.status})`);
+     const runs=Array.isArray(result.runs)?result.runs:[];
+     if(!runs.length){panel.textContent='এখনও কোনো Backup History পাওয়া যায়নি।';return;}
+     panel.innerHTML=runs.map(run=>{
+       const status=String(run.conclusion||run.status||'unknown');
+       const good=status==='success';
+       const date=run.created_at?new Date(run.created_at).toLocaleString('en-IN'):'তারিখ নেই';
+       const duration=run.run_started_at&&run.updated_at
+         ? Math.max(0,Math.round((new Date(run.updated_at)-new Date(run.run_started_at))/1000))+' সেকেন্ড'
+         : '';
+       const url=run.html_url||'';
+       return `<div class="backup-history-item">
+         <div><b>Backup #${Number(run.run_number)||'—'}</b> · <span class="${good?'history-success':'history-status'}">${esc(status)}</span></div>
+         <div class="muted">${esc(date)} ${duration?'· '+esc(duration):''}</div>
+         ${url?`<a href="${esc(url)}" target="_blank" rel="noopener">GitHub Run দেখুন</a>`:''}
+       </div>`;
+     }).join('');
+   }catch(error){
+     panel.textContent='Backup History লোড হয়নি: '+(error?.message||String(error));
+   }finally{
+     button.disabled=false;
+     button.textContent='↻ Refresh Backup History';
    }
  }
 
