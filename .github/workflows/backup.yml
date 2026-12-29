@@ -2,28 +2,99 @@ name: Offers Online Full Backup
 
 on:
   workflow_dispatch:
+  # Optional schedule: every day at 02:30 UTC (08:00 IST)
+  # schedule:
+  #   - cron: "30 2 * * *"
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      STORAGE_BUCKET: order-files
 
     steps:
-      - name: Checkout Website
+      - name: Checkout website
         uses: actions/checkout@v4
 
-      - name: Create Website Backup
+      - name: Install backup tools
         run: |
-          mkdir -p backup
-          zip -r backup/offers-online-source.zip . \
-            -x ".git/*" \
-            -x "backup/*"
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client zip python3
 
-      - name: Upload Backup ZIP
+      - name: Validate required secrets
+        run: |
+          test -n "$SUPABASE_URL" || (echo "Missing SUPABASE_URL secret"; exit 1)
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "Missing SUPABASE_SERVICE_ROLE_KEY secret"; exit 1)
+          test -n "$SUPABASE_DB_URL" || (echo "Missing SUPABASE_DB_URL secret"; exit 1)
+
+      - name: Create backup folders
+        run: |
+          mkdir -p backup/full/database backup/full/storage backup/full/website
+
+      - name: Backup public database schema and data
+        env:
+          PGPASSWORD: ""
+        run: |
+          pg_dump "$SUPABASE_DB_URL" \
+            --schema=public \
+            --no-owner \
+            --no-privileges \
+            --format=custom \
+            --file=backup/full/database/public.dump
+          pg_dump "$SUPABASE_DB_URL" \
+            --schema=public \
+            --no-owner \
+            --no-privileges \
+            --format=plain \
+            --file=backup/full/database/public.sql
+
+      - name: Backup private Storage bucket files
+        run: |
+          python3 scripts/backup_supabase_storage.py
+
+      - name: Copy website source
+        run: |
+          rsync -a ./ backup/full/website/ \
+            --exclude '.git/' \
+            --exclude 'backup/' \
+            --exclude '.github/' \
+            --exclude 'node_modules/'
+
+      - name: Write backup manifest
+        run: |
+          cat > backup/full/BACKUP-INFO.txt <<EOF
+          Offers Online backup
+          Created UTC: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          Database: public schema and data (PostgreSQL custom dump + SQL)
+          Storage bucket: ${STORAGE_BUCKET}
+          Website source: included
+          Note: Supabase Auth internal schema, project settings, Edge Function secrets,
+          and GitHub secrets are not included. Keep this backup private.
+          Restore requires a compatible PostgreSQL/Supabase project and manual review.
+          EOF
+
+      - name: Create full backup ZIP
+        run: |
+          cd backup
+          zip -qr offers-online-full-backup.zip full
+          cd ..
+          sha256sum backup/offers-online-full-backup.zip > backup/offers-online-full-backup.zip.sha256
+
+      - name: Upload full backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: offers-online-website-backup
-          path: backup/offers-online-source.zip
+          path: |
+            backup/offers-online-full-backup.zip
+            backup/offers-online-full-backup.zip.sha256
           retention-days: 30
+          if-no-files-found: error
