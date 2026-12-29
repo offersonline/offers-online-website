@@ -9,7 +9,7 @@ function renderFiles(){fileList.innerHTML='';selected.forEach(f=>{const d=docume
 clearBtn.onclick=()=>{selected=[];input.value='';renderFiles();};
 async function detectType(text,pdf){
  const t=text.toLowerCase();
- if(/ayushman bharat health account|abha number|abha address/.test(t))return'abha';
+ if(/ayushman bharat health account|abha[\\s/-]*number|abha[\\s/-]*address|@abdm|abha mobile app/.test(t))return'abha';
  if(/election commission of india|e-?electors photo identity|epic no/.test(t))return'voter';
  if(/ayushman card|pradhan mantri jan aarogya|pm-jay|abpm-jay|mmsby/.test(t))return'ayushman';
  if(/ration card|fare price shop|scheme name/.test(t))return'ration';
@@ -25,7 +25,7 @@ function cropCanvas(source,rect){const c=document.createElement('canvas');c.widt
 function pngBytes(canvas){return new Promise((resolve,reject)=>canvas.toBlob(async b=>{if(!b)return reject(new Error('Image conversion failed'));resolve(new Uint8Array(await b.arrayBuffer()));},'image/png'));}
 async function pageText(pdf,n){const p=await pdf.getPage(n),c=await p.getTextContent();return c.items.map(x=>x.str).join(' ');}
 async function processOne(file){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let texts=[];for(let n=1;n<=Math.min(pdf.numPages,3);n++)texts.push(await pageText(pdf,n));const type=await detectType(texts.join(' '),pdf);if(type==='unknown')throw new Error('PDF-এর ধরন বোঝা যায়নি (ABHA/Ayushman/Voter/Ration text পাওয়া যায়নি)।');let front,back;
- if(type==='abha'){if(pdf.numPages<1)throw new Error('ABHA PDF-এর পৃষ্ঠা পাওয়া যায়নি।');const c=await renderPage(pdf,1);front=cropCanvas(c,{x:.02,y:.017,xw:.96,yh:.475});back=cropCanvas(c,{x:.02,y:.507,xw:.96,yh:.477});}
+ if(type==='abha'){if(pdf.numPages<1)throw new Error('ABHA PDF-এর পৃষ্ঠা পাওয়া যায়নি।');const c=await renderPage(pdf,1);/* Original ABHA source is a single portrait page with the complete Front in the upper half and complete Back in the lower half. Keep the two full-width panels separate; do not crop only the header/QR area. */front=cropCanvas(c,{x:.02,y:.015,xw:.96,yh:.478});back=cropCanvas(c,{x:.02,y:.507,xw:.96,yh:.478});}
  else if(type==='voter'){const c=await renderPage(pdf,1);front=cropCanvas(c,{x:.052,y:.112,xw:.416,yh:.188});back=cropCanvas(c,{x:.548,y:.112,xw:.416,yh:.188});}
  else if(type==='ayushman'){if(pdf.numPages<2)throw new Error('Ayushman PDF-তে Back পৃষ্ঠা পাওয়া যায়নি।');front=await renderPage(pdf,1);back=await renderPage(pdf,2);}
  else{if(pdf.numPages<2)throw new Error('Ration PDF-তে সদস্য তালিকার Back পৃষ্ঠা পাওয়া যায়নি।');front=await renderPage(pdf,1);back=await renderPage(pdf,2);}
