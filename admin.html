@@ -47,9 +47,9 @@
     <dialog id="backupDialog" class="backup-dialog" aria-labelledby="backupTitle">
       <div class="backup-dialog-inner">
         <h2 id="backupTitle">Backup &amp; Restore</h2>
-        <p class="muted">GitHub Actions-এর সর্বশেষ Backup ZIP এখান থেকে ডাউনলোড করুন। Database ও Customer Files backup পরের ধাপে যুক্ত হবে।</p>
+        <p class="muted">GitHub Actions-এ নতুন Full Backup চালু করুন এবং সফল হলে ZIP ডাউনলোড করুন।</p>
         <div class="backup-action-list">
-          <button id="downloadLatestBackup" type="button">⬇ Download Latest Backup</button>
+          <button id="downloadLatestBackup" type="button">⬇ Backup Now & Download</button>
           <button type="button" disabled>↥ Restore Full Backup — সেটআপ বাকি</button>
           <button type="button" disabled>◷ Backup History — সেটআপ বাকি</button>
         </div>
@@ -84,6 +84,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="admin.js?v=4"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>
