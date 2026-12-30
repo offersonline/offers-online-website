@@ -24,7 +24,25 @@ async function detectType(text,pdf){
  if(pdf.numPages===1 && ratio<1.1)return'voter';
  return'unknown';
 }
-async function openPdfWithPassword(file){const data=await file.arrayBuffer();const ext=file.name.toLowerCase().lastIndexOf('.pdf');let password=ext>0?file.name.slice(0,ext):'';while(true){try{return await pdfjsLib.getDocument({data:data.slice(0),password:password||undefined}).promise;}catch(e){if(e.name!=='PasswordException')throw e;const entered=window.prompt('এই PDF-টির Password দিন:');if(entered===null)throw new Error('Password দেওয়া বাতিল করা হয়েছে।');password=entered;}}}
+async function openPdfWithPassword(file){
+ const data=await file.arrayBuffer();
+ const ext=file.name.toLowerCase().lastIndexOf('.pdf');
+ const filenamePassword=ext>0?file.name.slice(0,ext):'';
+ let prompted=false;
+ return await new Promise((resolve,reject)=>{
+  const task=pdfjsLib.getDocument({data:data.slice(0),password:filenamePassword||undefined,onPassword:(updatePassword,reason)=>{
+   const message=reason===pdfjsLib.PasswordResponses.INCORRECT_PASSWORD?'Password মেলেনি। আবার সঠিক Password দিন:':'PDF-টির Password দিন:';
+   const entered=window.prompt(message,prompted?'':filenamePassword);
+   prompted=true;
+   if(entered===null){task.destroy();reject(new Error('Password দেওয়া বাতিল করা হয়েছে।'));return;}
+   updatePassword(entered);
+  }});
+  task.promise.then(resolve).catch(error=>{
+   if(error.name==='PasswordException')reject(new Error('Password সঠিক নয় বা PDF খোলা যায়নি।'));
+   else reject(error);
+  });
+ });
+}
 async function renderPage(pdf,n){const page=await pdf.getPage(n);const viewport=page.getViewport({scale:4.2});const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport}).promise;return canvas;}
 function cropCanvas(source,rect){const c=document.createElement('canvas');c.width=Math.round(source.width*rect.xw);c.height=Math.round(source.height*rect.yh);c.getContext('2d').drawImage(source,Math.round(source.width*rect.x),Math.round(source.height*rect.y),c.width,c.height,0,0,c.width,c.height);return c;}
 function pngBytes(canvas){return new Promise((resolve,reject)=>canvas.toBlob(async b=>{if(!b)return reject(new Error('Image conversion failed'));resolve(new Uint8Array(await b.arrayBuffer()));},'image/png'));}
