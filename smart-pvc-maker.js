@@ -43,7 +43,7 @@ async function openPdfWithPassword(file){
   });
  });
 }
-async function renderPage(pdf,n){const page=await pdf.getPage(n);const viewport=page.getViewport({scale:600/72});const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport}).promise;return canvas;}
+async function renderPage(pdf,n){const page=await pdf.getPage(n);const base=page.getViewport({scale:1});const maxDim=8000,maxPixels=60000000;const scale=Math.min(600/72,maxDim/Math.max(base.width,base.height),Math.sqrt(maxPixels/(base.width*base.height)));const viewport=page.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d',{alpha:false});await page.render({canvasContext:ctx,viewport}).promise;return canvas;}
 function cropCanvas(source,rect){const c=document.createElement('canvas');c.width=Math.round(source.width*rect.xw);c.height=Math.round(source.height*rect.yh);c.getContext('2d').drawImage(source,Math.round(source.width*rect.x),Math.round(source.height*rect.y),c.width,c.height,0,0,c.width,c.height);return c;}
 function pngBytes(canvas){return new Promise((resolve,reject)=>canvas.toBlob(async b=>{if(!b)return reject(new Error('Image conversion failed'));resolve(new Uint8Array(await b.arrayBuffer()));},'image/png'));}
 async function pageText(pdf,n){const p=await pdf.getPage(n),c=await p.getTextContent();return c.items.map(x=>x.str).join(' ');}
