@@ -149,11 +149,11 @@ function bindDownloads(side,card){
 const singleName='Color-Aadhaar-'+side, a4Name='A4-'+side+'-Color-Aadhaar', photoName='4x6-'+side+'-Color-Aadhaar';
 const a4Page=makeA4DuplexLayout(card,side);
 const photo=cardForPage(card,101.6,152.4,'top');
-document.getElementById('single'+side+'Png').onclick=()=>saveImage(card,singleName);
+document.getElementById('single'+side+'Image').onclick=()=>saveImage(card,singleName);
 document.getElementById('single'+side+'Pdf').onclick=()=>savePdf(card,86,54,singleName);
-document.getElementById('a4'+side+'Png').onclick=()=>saveImage(a4Page,a4Name);
+document.getElementById('a4'+side+'Image').onclick=()=>saveImage(a4Page,a4Name);
 document.getElementById('a4'+side+'Pdf').onclick=()=>savePdf(a4Page,210,297,a4Name);
-document.getElementById('photo'+side+'Png').onclick=()=>saveImage(photo,photoName);
+document.getElementById('photo'+side+'Image').onclick=()=>saveImage(photo,photoName);
 document.getElementById('photo'+side+'Pdf').onclick=()=>savePdf(photo,101.6,152.4,photoName);
 }
 function refreshDownloadActions(){
