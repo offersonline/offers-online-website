@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="smart-pvc-maker.css">
 </head>
 <body>
-<header class="top"><a href="index.html">← Offers Online</a><strong>SMART PVC PDF MAKER</strong><span>86 × 54 mm · A4 Print</span></header>
+<header class="top"><a href="index.html">← Offers Online</a><strong>SMART PVC PDF MAKER</strong><span>86 × 54 mm · A4 + 4×6 Print</span></header>
 <main>
-<section class="intro"><div class="eyebrow">AUTOMATIC CARD CROP & PRINT LAYOUT</div><h1>Smart PVC PDF Maker</h1><p>ABHA, Ayushman, Voter ID ও Ration Card PDF একসঙ্গে আপলোড করুন। ফাইলের ধরন নিজে থেকে শনাক্ত করে Front ও Back আলাদা A4 PDF তৈরি হবে।</p></section>
+<section class="intro"><div class="eyebrow">AUTOMATIC CARD CROP & PRINT LAYOUT</div><h1>Smart PVC PDF Maker</h1><p>ABHA, Ayushman, Voter ID ও Ration Card PDF একসঙ্গে আপলোড করুন। ফাইলের ধরন নিজে থেকে শনাক্ত করে Front ও Back আলাদা A4 এবং 4×6 Portrait PDF তৈরি হবে।</p></section>
 <section class="panel">
 <label class="drop" id="dropZone"><input id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple><span class="upload">＋</span><b>PDF ফাইল বেছে নিন</b><small>একসঙ্গে একাধিক mixed PDF নির্বাচন করুন</small><em>শুধু PDF · ফাইল আপনার ব্রাউজারেই প্রসেস হবে</em></label>
 <div class="actions"><button id="processBtn" disabled>Auto Detect & Create PDF</button><button id="clearBtn" class="secondary" disabled>Clear</button></div>
@@ -21,6 +21,10 @@
 <div class="downloads">
 <article><div class="sheet">FRONT</div><h3>Front A4 PDF</h3><small id="frontCount">0 cards</small><a id="frontDownload" download="PVC-Front-A4.pdf">Download Front PDF ↓</a></article>
 <article><div class="sheet back">BACK</div><h3>Back A4 PDF</h3><small id="backCount">0 cards</small><a id="backDownload" download="PVC-Back-A4.pdf">Download Back PDF ↓</a></article>
+</div>
+<div class="downloads" style="margin-top:16px">
+<article><div class="sheet">4×6 FRONT</div><h3>Front 4×6 Portrait PDF</h3><small id="front4x6Count">0 cards · 2 per page</small><a id="front4x6Download" download="PVC-Front-4x6.pdf">Download Front 4×6 PDF ↓</a></article>
+<article><div class="sheet back">4×6 BACK</div><h3>Back 4×6 Portrait PDF</h3><small id="back4x6Count">0 cards · 2 per page</small><a id="back4x6Download" download="PVC-Back-4x6.pdf">Download Back 4×6 PDF ↓</a></article>
 </div>
 </section>
 <section class="note"><b>নোট:</b> Auto Detect PDF-এর লেখা ও পৃষ্ঠার বিন্যাস দেখে কাজ করে। কোনো ফাইল শনাক্ত না হলে সেটি বাদ দিয়ে কারণ দেখাবে—ভুলভাবে crop করে দেবে না। প্রথমে ২–৩টি ফাইল দিয়ে পরীক্ষা করুন।</section>
