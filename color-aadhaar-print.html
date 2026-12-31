@@ -124,15 +124,14 @@ pdf.save(name+'.pdf');
 }
 function cardForPage(card,pageW,pageH,place){return makePageCanvas(card,pageW,pageH,place);}
 function makeA4DuplexLayout(card,side){
-const mm=dpi/25.4,cardW=86*mm,cardH=54*mm,gapX=4*mm,gapY=4*mm;
+const mm=dpi/25.4,cardW=86*mm,cardH=54*mm,gapX=4*mm;
 const pageW=Math.round(210*mm),pageH=Math.round(297*mm),canvas=document.createElement('canvas');
 canvas.width=pageW;canvas.height=pageH;
 const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,pageW,pageH);
-for(let row=0;row<5;row++){
-for(let col=0;col<2;col++){
-const frontX=col*(cardW+gapX);
-const x=side==='Back'?pageW-frontX-cardW:frontX;
-const y=row*(cardH+gapY);
+/* One card only: first slot of the left column on Front. For long-edge duplex, mirror to the right column on Back. */
+const marginX=4*mm,marginY=4*mm;
+const x=side==='Back'?pageW-marginX-cardW:marginX;
+const y=marginY;
 ctx.drawImage(card,Math.round(x),Math.round(y),Math.round(cardW),Math.round(cardH));
 if(document.getElementById('cropMarks').checked){
 ctx.strokeStyle='#555';ctx.lineWidth=Math.max(1,dpi/300);const l=3*mm;
@@ -142,8 +141,6 @@ ctx.moveTo(x+cardW+1,y);ctx.lineTo(x+cardW+l,y);ctx.moveTo(x+cardW,y-l);ctx.line
 ctx.moveTo(x-l,y+cardH);ctx.lineTo(x-1,y+cardH);ctx.moveTo(x,y+cardH+1);ctx.lineTo(x,y+cardH+l);
 ctx.moveTo(x+cardW+1,y+cardH);ctx.lineTo(x+cardW+l,y+cardH);ctx.moveTo(x+cardW,y+cardH+1);ctx.lineTo(x+cardW,y+cardH+l);
 ctx.stroke();
-}
-}
 }
 return canvas;
 }
