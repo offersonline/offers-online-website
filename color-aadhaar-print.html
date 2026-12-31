@@ -123,14 +123,38 @@ pdf.addImage(image,'PNG',0,0,pageW,pageH,undefined,'FAST');
 pdf.save(name+'.pdf');
 }
 function cardForPage(card,pageW,pageH,place){return makePageCanvas(card,pageW,pageH,place);}
+function makeA4DuplexLayout(card,side){
+const mm=dpi/25.4,cardW=86*mm,cardH=54*mm,gapX=4*mm,gapY=4*mm;
+const pageW=Math.round(210*mm),pageH=Math.round(297*mm),canvas=document.createElement('canvas');
+canvas.width=pageW;canvas.height=pageH;
+const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,pageW,pageH);
+for(let row=0;row<5;row++){
+for(let col=0;col<2;col++){
+const frontX=col*(cardW+gapX);
+const x=side==='Back'?pageW-frontX-cardW:frontX;
+const y=row*(cardH+gapY);
+ctx.drawImage(card,Math.round(x),Math.round(y),Math.round(cardW),Math.round(cardH));
+if(document.getElementById('cropMarks').checked){
+ctx.strokeStyle='#555';ctx.lineWidth=Math.max(1,dpi/300);const l=3*mm;
+ctx.beginPath();
+ctx.moveTo(x-l,y);ctx.lineTo(x-1,y);ctx.moveTo(x,y-l);ctx.lineTo(x,y-1);
+ctx.moveTo(x+cardW+1,y);ctx.lineTo(x+cardW+l,y);ctx.moveTo(x+cardW,y-l);ctx.lineTo(x+cardW,y-1);
+ctx.moveTo(x-l,y+cardH);ctx.lineTo(x-1,y+cardH);ctx.moveTo(x,y+cardH+1);ctx.lineTo(x,y+cardH+l);
+ctx.moveTo(x+cardW+1,y+cardH);ctx.lineTo(x+cardW+l,y+cardH);ctx.moveTo(x+cardW,y+cardH+1);ctx.lineTo(x+cardW,y+cardH+l);
+ctx.stroke();
+}
+}
+}
+return canvas;
+}
 function bindDownloads(side,card){
 const singleName='Color-Aadhaar-'+side, a4Name='A4-'+side+'-Color-Aadhaar', photoName='4x6-'+side+'-Color-Aadhaar';
-const page=cardForPage(card,210,297,'center');
+const a4Page=makeA4DuplexLayout(card,side);
 const photo=cardForPage(card,101.6,152.4,'top');
 document.getElementById('single'+side+'Png').onclick=()=>savePng(card,singleName);
 document.getElementById('single'+side+'Pdf').onclick=()=>savePdf(card,86,54,singleName);
-document.getElementById('a4'+side+'Png').onclick=()=>savePng(page,a4Name);
-document.getElementById('a4'+side+'Pdf').onclick=()=>savePdf(page,210,297,a4Name);
+document.getElementById('a4'+side+'Png').onclick=()=>savePng(a4Page,a4Name);
+document.getElementById('a4'+side+'Pdf').onclick=()=>savePdf(a4Page,210,297,a4Name);
 document.getElementById('photo'+side+'Png').onclick=()=>savePng(photo,photoName);
 document.getElementById('photo'+side+'Pdf').onclick=()=>savePdf(photo,101.6,152.4,photoName);
 }
