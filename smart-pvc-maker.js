@@ -25,9 +25,9 @@ async function detectType(text,pdf){
   const check=await pdf.getPage(1),vp=check.getViewport({scale:.8}),canvas=document.createElement('canvas');
   canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
   const ctx=canvas.getContext('2d',{willReadFrequently:true});await check.render({canvasContext:ctx,viewport:vp}).promise;
-  const bands=[];
+  const bands=[],pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
   for(let y=0;y<canvas.height;y++){
-   let blue=0;for(let x=0;x<canvas.width;x++){const k=(y*canvas.width+x)*4;const d=ctx.getImageData(x,y,1,1).data;if(d[2]>95&&d[2]>d[0]*1.55&&d[1]>d[0]*1.15)blue++;}
+   let blue=0;for(let x=0;x<canvas.width;x++){const k=(y*canvas.width+x)*4,r=pixels[k],g=pixels[k+1],b=pixels[k+2];if(b>95&&b>r*1.55&&g>r*1.15)blue++;}
    if(blue/canvas.width>.30)bands.push(y/canvas.height);
   }
   const topBand=bands.some(y=>y>.015&&y<.20),bottomBand=bands.some(y=>y>.43&&y<.72);
