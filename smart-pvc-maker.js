@@ -20,6 +20,7 @@ async function detectType(text,pdf){
  if(/ration card|fare price shop|scheme name/.test(t))return'ration';
  // Scanned PDFs may have no searchable text. Identify the supplied formats by page count and page geometry.
  const page=await pdf.getPage(1),v=page.getViewport({scale:1}),ratio=v.width/v.height;
+ if(pdf.numPages===1 && ratio>1.7 && ratio<2.2)return'abha2';
  if(pdf.numPages===2 && ratio>1.7 && ratio<2.2)return'ayushman';
  if(pdf.numPages===2 && ratio>0.65 && ratio<1.1)return'ration';
  if(pdf.numPages===1 && ratio<1.1)return'voter';
