@@ -21,6 +21,18 @@ async function detectType(text,pdf){
  // Scanned PDFs may have no searchable text. Identify the supplied formats by page count and page geometry.
  const page=await pdf.getPage(1),v=page.getViewport({scale:1}),ratio=v.width/v.height;
  if(pdf.numPages===1 && ratio>1.7 && ratio<2.2)return'abha2';
+ if(pdf.numPages===1 && ratio>0.62 && ratio<0.82){
+  const check=await pdf.getPage(1),vp=check.getViewport({scale:.8}),canvas=document.createElement('canvas');
+  canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});await check.render({canvasContext:ctx,viewport:vp}).promise;
+  const bands=[];
+  for(let y=0;y<canvas.height;y++){
+   let blue=0;for(let x=0;x<canvas.width;x++){const k=(y*canvas.width+x)*4;const d=ctx.getImageData(x,y,1,1).data;if(d[2]>95&&d[2]>d[0]*1.55&&d[1]>d[0]*1.15)blue++;}
+   if(blue/canvas.width>.30)bands.push(y/canvas.height);
+  }
+  const topBand=bands.some(y=>y>.015&&y<.20),bottomBand=bands.some(y=>y>.43&&y<.72);
+  if(topBand&&bottomBand)return'abha2';
+ }
  if(pdf.numPages===2 && ratio>1.7 && ratio<2.2)return'ayushman';
  if(pdf.numPages===2 && ratio>0.65 && ratio<1.1)return'ration';
  if(pdf.numPages===1 && ratio<1.1)return'voter';
